@@ -1,4 +1,4 @@
-package org.eris.ui.gui.clickgui.book;
+package org.eris.ui.gui.clientMenu.clientDefault;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -33,7 +33,6 @@ import java.awt.*;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -301,7 +300,7 @@ public class GuiClientMenu extends GuiScreen {
 
                     for (Module module : Client.instance.getModuleManager().getModuleMap().values()) {
                         module.setAnimationAlpha(0);
-                        module.getGuiSizeAnimation().reset();
+                        module.getMenuSizeAnimation().reset();
                         for (Value<?> value : module.getValues()) {
                             value.setAnimation(0);
                             if (value instanceof NumberValue nv) {
@@ -340,38 +339,55 @@ public class GuiClientMenu extends GuiScreen {
 
     @Override
     protected void keyTyped(char typedChar, int keyCode) throws IOException {
-        if (keyCode == Keyboard.KEY_ESCAPE) {
-            this.guiAnimation.setDirection(Direction.BACKWARDS);
+        if (this.editingValue != null) {
             if (this.editingValue instanceof TextValue tv) {
-                tv.setCount(0);
+                String oldValue = tv.getValue().replaceAll("\\n", "");
+                String value = null;
+
+                if (keyCode == Keyboard.KEY_BACK && !oldValue.isEmpty()) {
+                    value = oldValue.substring(0, oldValue.length() - 1);
+                } else if (isKeyComboCtrlV(keyCode)) {
+                    value = oldValue + getClipboardString();
+                } else if (isEnterKeyDown() || keyCode == Keyboard.KEY_ESCAPE) {
+                    this.editingValue = null;
+                    return;
+                }
+
+                List<String> texts = new ArrayList<>();
+
+                if (value == null) {
+                    value = oldValue + ChatAllowedCharacters.filterAllowedCharacters(String.valueOf(typedChar));
+                }
+
+                while (!value.isEmpty()) {
+                    String trimmed = FontManager.axiforma18.trimStringToWidth(value, 121);
+
+                    if (trimmed.isEmpty()) {
+                        break;
+                    }
+
+                    texts.add(trimmed);
+                    value = value.substring(trimmed.length());
+                }
+
+                StringBuilder finalValue = new StringBuilder();
+                for (int i = 0; i < texts.size(); i++) {
+                    finalValue.append(texts.get(i));
+                    if (i < texts.size() - 1) {
+                        finalValue.append("\n");
+                    }
+                }
+
+                tv.setValue(finalValue.toString());
             }
-            this.editingValue = null;
-            this.isDragging = false;
-            this.bloomTasks.clear();
             return;
         }
 
-        if (this.editingValue != null) {
-            if (this.editingValue instanceof TextValue tv) {
-                if (keyCode == Keyboard.KEY_BACK && !tv.getValue().isEmpty()) {
-                    tv.setValue(tv.getValue().substring(0, tv.getValue().length() - 1));
-                    return;
-                }
-
-                if (isKeyComboCtrlV(keyCode)) {
-                    tv.setValue(tv.getValue() + getClipboardString());
-                    return;
-                }
-
-                if (isCtrlKeyDown() || tv.getValue().length() > 22) {
-                    return;
-                }
-
-                tv.setValue(tv.getValue() + ChatAllowedCharacters.filterAllowedCharacters(String.valueOf(typedChar)));
-                // return;
-            } else {
-                this.editingValue = null;
-            }
+        if (keyCode == Keyboard.KEY_ESCAPE) {
+            this.guiAnimation.setDirection(Direction.BACKWARDS);
+            this.editingValue = null;
+            this.isDragging = false;
+            this.bloomTasks.clear();
         }
     }
 
@@ -443,13 +459,13 @@ public class GuiClientMenu extends GuiScreen {
             float finalBgHeight = bgHeight;
             int radius = finalBgHeight == 20 ? 8 : 9;
 
-            if (module.getGuiSizeAnimation().finished(Direction.FORWARDS) && !Mouse.isButtonDown(0)) {
-                module.getGuiSizeAnimation().changeDirection();
+            if (module.getMenuSizeAnimation().finished(Direction.FORWARDS) && !Mouse.isButtonDown(0)) {
+                module.getMenuSizeAnimation().changeDirection();
             }
 
             GlStateManager.pushMatrix();
             GlStateManager.translate(posX + 77.5, moduleY + (finalBgHeight / 2), 0.0);
-            GlStateManager.scale(1 - module.getGuiSizeAnimation().getOutput(), 1 - module.getGuiSizeAnimation().getOutput(), 0.0);
+            GlStateManager.scale(1 - module.getMenuSizeAnimation().getOutput(), 1 - module.getMenuSizeAnimation().getOutput(), 0.0);
             GlStateManager.translate(-posX - 77.5, -moduleY - (finalBgHeight / 2), 0.0);
 
             RoundedUtil.drawRoundedRect(posX, moduleY, 155, finalBgHeight, radius, this.getColor(this.white));
@@ -459,7 +475,7 @@ public class GuiClientMenu extends GuiScreen {
                     GlStateManager.pushMatrix();
                     GlStateManager.translate(posX + 77.5, finalModuleY + (finalBgHeight / 2), 0.0);
                     GlStateManager.scale(this.guiAnimation.getOutput(), this.guiAnimation.getOutput(), 0);
-                    GlStateManager.scale(1 - module.getGuiSizeAnimation().getOutput(), 1 - module.getGuiSizeAnimation().getOutput(), 0.0);
+                    GlStateManager.scale(1 - module.getMenuSizeAnimation().getOutput(), 1 - module.getMenuSizeAnimation().getOutput(), 0.0);
                     GlStateManager.translate(-posX - 77.5, -finalModuleY - (finalBgHeight / 2), 0.0);
                     RoundedUtil.drawGradientRoundedRect(posX, finalModuleY, 155, finalBgHeight, radius, this.getColor(RenderUtil.reAlpha(HUD.color(1), module.getAnimationAlpha() + 105)), this.getColor(RenderUtil.reAlpha(HUD.color(1), module.getAnimationAlpha() + 105)), this.getColor(RenderUtil.reAlpha(HUD.color(4), module.getAnimationAlpha() + 105)), this.getColor(RenderUtil.reAlpha(HUD.color(4), module.getAnimationAlpha() + 105)));
                     GlStateManager.popMatrix();
@@ -490,7 +506,7 @@ public class GuiClientMenu extends GuiScreen {
                 if (value.getHeight() == 0 && value.getAimHeight() == 0) continue;
 
                 boolean scissorStarted = false;
-                if (this.guiAnimation.getOutput() == 1) {
+                if (this.guiAnimation.getOutput() == 1 && module.getMenuSizeAnimation().getOutput() == 0) {
                     RenderUtil.startGlScissor((int) posX, (int) moduleY, 155, (int) value.getHeight());
                     scissorStarted = true;
                 }
@@ -565,7 +581,8 @@ public class GuiClientMenu extends GuiScreen {
 
                     mnv.setAnimatedL(AnimationUtil.smooth(mnv.getAnimatedL(), minX, 0.2f));
                     mnv.setAnimatedR(AnimationUtil.smooth(mnv.getAnimatedR(), maxX, 0.2f));
-                    //mnv.setSliderSize(AnimationUtil.smooth(mnv.getSliderSize(), (MouseUtils.isHovering(posX + displayLength, moduleY + 17, 10, 10, mouseX, mouseY) || mnv.isSliding()) ? 2 : 0, 0.2f));
+                    mnv.setLSliderSize(AnimationUtil.smooth(mnv.getLSliderSize(), mnv.isSlidingL() ? 2 : 0, 0.2f));
+                    mnv.setRSliderSize(AnimationUtil.smooth(mnv.getRSliderSize(), mnv.isSlidingR() ? 2 : 0, 0.2f));
                     mnv.setAnimation(AnimationUtil.smooth(mnv.getAnimation(), module.isState() ? 1 : 0, 0.1f));
 
                     FontManager.axiforma18.drawString(mnv.getName(), posX + 6, moduleY + 7, this.getColor(Color.BLACK).getRGB());
@@ -610,8 +627,8 @@ public class GuiClientMenu extends GuiScreen {
 
                     moduleY += mnv.getHeight();
                 } else if (value instanceof ModeValue mv) {
-                    mv.setNormalHeight(AnimationUtil.smooth(mv.getHeight(), mv.isUnfold() ? 52 + mv.getModes().length * (FontManager.axiformaBold18.getHeight() + 6) : 44, 0.6f));
-                    mv.setAnimation(AnimationUtil.smooth(mv.getAnimation(), mv.isUnfold() ? 1 : 0, 0.2f));
+                    mv.setNormalHeight(mv.isUnfold() ? 52 + mv.getModes().length * (FontManager.axiformaBold18.getHeight() + 6) : 44);
+                    mv.setAnimation(AnimationUtil.smooth(mv.getAnimation() * 10, mv.isUnfold() ? 10 : 0, 0.3f) / 10);
 
                     FontManager.axiforma18.drawString(mv.getName(), posX + 6, moduleY + 7, this.getColor(Color.BLACK).getRGB());
                     RoundedUtil.drawRoundedRect(posX + 7, moduleY + 19, 140, 18, 6, this.getColor(Color.GRAY));
@@ -686,26 +703,29 @@ public class GuiClientMenu extends GuiScreen {
 
                     moduleY += cv.getHeight();
                 } else if (value instanceof TextValue tv) {
+                    String[] texts = tv.getValue().split("\\n");
+
+                    int height = (FontManager.axiforma18.getHeight() + 2) * (texts.length - 1);
+                    tv.setNormalHeight(height + 44);
+
                     FontManager.axiforma18.drawString(tv.getName(), posX + 6, moduleY + 7, this.getColor(Color.BLACK).getRGB());
-                    RoundedUtil.drawRoundedRect(posX + 7, moduleY + 19, 140, 18, 6, this.getColor(Color.GRAY));
-                    RoundedUtil.drawRoundedRect(posX + 8, moduleY + 20, 138, 16, 5.5f, this.getColor(this.white));
+                    RoundedUtil.drawRoundedRect(posX + 7, moduleY + 19, 140, 18 + height, 6, this.getColor(Color.GRAY));
+                    RoundedUtil.drawRoundedRect(posX + 8, moduleY + 20, 138, 16 + height, 5.5f, this.getColor(this.white));
 
-                    if (tv.getValue() == null || tv.getValue().isEmpty()) {
-                        tv.setValue("");
-                    }
+                    for (int i = 0; i < texts.length; ++i) {
+                        float yPos = moduleY + 25 + (FontManager.axiforma18.getHeight() + 2) * i;
 
-                    if (this.editingValue == tv) {
-                        if (tv.getCount() < 30) {
-                            tv.setCount(tv.getCount() + 1);
-                        } else {
-                            tv.setCount(0);
+                        String displayText = texts[i];
+
+                        if (this.editingValue == tv && i == texts.length - 1 && tv.getTimer().hasTimePassed(400)) {
+                            displayText += "|";
                         }
-                    }
 
-                    if (!Objects.equals(tv.getValue(), "") && !tv.getValue().isEmpty()) {
-                        FontManager.axiforma18.drawString(tv.getValue() + (tv.getCount() >= 15 ? "|" : ""), posX + 14, moduleY + 25, this.getColor(Color.DARK_GRAY).getRGB());
-                    } else {
-                        FontManager.axiforma18.drawString("empty...", posX + 14, moduleY + 25, this.getColor(new Color(78, 78, 78, 130)).getRGB());
+                        if (tv.getTimer().hasTimePassed(800)) {
+                            tv.getTimer().reset();
+                        }
+
+                        FontManager.axiforma18.drawString(displayText, posX + 14, yPos, this.getColor(Color.DARK_GRAY).getRGB());
                     }
 
                     moduleY += tv.getHeight();
@@ -731,7 +751,7 @@ public class GuiClientMenu extends GuiScreen {
             if (MouseUtils.isHovering(posX, moduleY, 155, 20, mouseX, mouseY)) {
                 if (mouseButton == 0) {
                     module.toggle();
-                    module.getGuiSizeAnimation().setDirection(Direction.FORWARDS);
+                    module.getMenuSizeAnimation().setDirection(Direction.FORWARDS);
                 }
                 return;
             }
@@ -797,13 +817,15 @@ public class GuiClientMenu extends GuiScreen {
 
                     moduleY += cv.getHeight();
                 } else if (value instanceof TextValue tv) {
-                    if (MouseUtils.isHovering(posX + 7, moduleY + 19, 140, 18, mouseX, mouseY) && mouseButton == 0) {
+                    String[] texts = tv.getValue().split("\\n");
+                    int height = (FontManager.axiforma18.getHeight() + 2) * (texts.length - 1);
+
+                    if (MouseUtils.isHovering(posX + 7, moduleY + 19, 140, 18 + height, mouseX, mouseY) && mouseButton == 0) {
                         if (this.editingValue != tv) {
-                            tv.setCount(0);
+                            tv.getTimer().reset();
                             this.editingValue = tv;
                         }
                     } else {
-                        tv.setCount(0);
                         if (this.editingValue == tv) {
                             this.editingValue = null;
                         }
@@ -875,7 +897,7 @@ public class GuiClientMenu extends GuiScreen {
             RenderUtil.drawImage(new ResourceLocation("client/images/clickGui/read.png"), posX + 195, renderY + 40, 16, 16, this.getColor(this.white).getRGB());
             GlStateManager.popMatrix();
 
-            FontManager.tahoma22.drawString(config.name, posX + 16, renderY + 36, this.getColor(Color.DARK_GRAY).getRGB());
+            FontManager.axiforma22.drawString(config.name, posX + 16, renderY + 36, this.getColor(Color.DARK_GRAY).getRGB());
             FontManager.axiforma16.drawString("Modified Time: " + config.date, posX + 16, renderY + 52, this.getColor(Color.GRAY).getRGB());
             renderY += 45;
         }

@@ -13,8 +13,8 @@ public abstract class Value<V> {
     public final EaseBackIn easeBackIn = new EaseBackIn(200, 0.2f, 1.0f);
     public final OutputAnimation numberAnim = new OutputAnimation(0);
     private final Dependency dependency;
-    public float animation = 0;
     private float normalHeight;
+    private float animation;
     private float aimHeight;
     private float height;
     private String name;

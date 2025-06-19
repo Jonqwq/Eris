@@ -7,9 +7,9 @@ import org.eris.modules.value.Value;
 @Getter
 @Setter
 public class NumberValue extends Value<Double> {
-    public float animatedLength;
+    private float animatedLength;
     private float sliderSize;
-    public boolean sliding;
+    private boolean sliding;
     private double max;
     private double min;
     private double inc;

@@ -1,4 +1,4 @@
-package org.eris.ui.gui.clickgui.normal;
+package org.eris.ui.gui.clientMenu.normal;
 
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;

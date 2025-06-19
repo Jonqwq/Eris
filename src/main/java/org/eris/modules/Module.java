@@ -20,7 +20,7 @@ import java.util.List;
 @Setter
 public class Module implements MinecraftInstance {
     private final Animation moduleListAnimation = new DecelerateAnimation(250, 1).setDirection(Direction.BACKWARDS);
-    private final Animation guiSizeAnimation = new DecelerateAnimation(200, 0.05);
+    private final Animation menuSizeAnimation = new DecelerateAnimation(200, 0.05);
     private final List<Value<?>> values = new ArrayList<>();
     private boolean alwaysEnabled = false;
     private boolean state = false;

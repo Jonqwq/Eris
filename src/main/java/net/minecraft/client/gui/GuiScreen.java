@@ -614,6 +614,10 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
         return Keyboard.isKeyDown(56) || Keyboard.isKeyDown(184);
     }
 
+    public static boolean isEnterKeyDown() {
+        return Keyboard.isKeyDown(28);
+    }
+
     public static boolean isKeyComboCtrlX(int keyID) {
         return keyID == 45 && isCtrlKeyDown() && !isShiftKeyDown() && !isAltKeyDown();
     }

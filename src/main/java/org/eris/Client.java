@@ -10,34 +10,41 @@ import org.eris.config.ConfigManager;
 import org.eris.event.EventManager;
 import org.eris.managers.Managers;
 import org.eris.modules.ModuleManager;
-import org.eris.modules.impl.msic.IMBlocker;
 import org.eris.altManagers.repository.AltRepositoryGUI;
 import org.eris.ui.hud.HUDManager;
 import org.eris.utils.rotation.RotationUtil;
 import org.eris.utils.video.VideoPlayer;
 
-@Getter
 public class Client {
     public static Client instance;
     public static String name = "Eris";
     public static String version = "Beta";
     @Getter
     private static String user;
+    @Getter
     private Managers managers;
+    @Getter
     private EventManager eventManager;
+    @Getter
     private ModuleManager moduleManager;
+    @Getter
     private ConfigManager configManager;
+    @Getter
     private CommandManager commandManager;
+    @Getter
     private HUDManager hudManager;
+    @Getter
     private VideoPlayer videoPlayer;
+    @Getter
     private RotationUtil rotationUtil;
+    @Getter
     private AltRepositoryGUI altRepositoryGUI;
 
     public void init() {
         Minecraft.logger.info("[Client] Init Client");
         try {
             instance = this;
-            user = "Dev";
+            user = "Unknown";
             this.managers = new Managers();
             this.eventManager = new EventManager();
             this.moduleManager = new ModuleManager();
@@ -53,7 +60,6 @@ public class Client {
             this.videoPlayer.init(VideoPlayer.copyClientVideo());
             this.configManager.loadAllConfig();
             this.altRepositoryGUI = new AltRepositoryGUI();
-            IMBlocker.init();
             try {
                 ViaMCP.create();
                 ViaMCP.instance.initAsyncSlider();
@@ -63,6 +69,7 @@ public class Client {
             }
         } catch (Exception exception) {
             Minecraft.logger.error("[Client] Filed to Init", exception);
+            Minecraft.getMinecraft().shutdown();
         }
     }
 }

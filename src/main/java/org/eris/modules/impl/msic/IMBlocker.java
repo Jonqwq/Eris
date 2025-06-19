@@ -18,22 +18,28 @@ import java.io.InputStream;
 import java.util.Objects;
 
 public class IMBlocker extends Module {
+    private boolean shouldInit = true;
+
     public IMBlocker() {
         super("IMBlocker", Category.Misc);
     }
 
-    public static void init(){
-        try {
-            saveNativeFile();
-        } catch (IOException exception) {
-            Minecraft.logger.error("[InputMethodBlocker] Save Native File Error", exception);
+    @Override
+    public void onEnable() {
+        if (this.shouldInit) {
+            this.shouldInit = false;
+            this.init();
         }
-        NativeUtils.inactiveInputMethod("");
     }
 
     @EventTarget
     public void onTick(EventTick event) {
         GuiScreen guiScreen = mc.currentScreen;
+
+        if (this.shouldInit) {
+            this.shouldInit = false;
+            this.init();
+        }
 
         if (guiScreen instanceof GuiChat) {
             NativeUtils.activeInputMethod("");
@@ -98,6 +104,15 @@ public class IMBlocker extends Module {
         if (guiScreen instanceof GuiSelectWorld) {
             NativeUtils.inactiveInputMethod("");
         }
+    }
+
+    private void init() {
+        try {
+            saveNativeFile();
+        } catch (IOException exception) {
+            Minecraft.logger.error("[InputMethodBlocker] error", exception);
+        }
+        NativeUtils.inactiveInputMethod("");
     }
 
     private static void saveNativeFile() throws IOException {

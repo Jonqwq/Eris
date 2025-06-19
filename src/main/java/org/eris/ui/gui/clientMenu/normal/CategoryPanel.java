@@ -1,4 +1,4 @@
-package org.eris.ui.gui.clickgui.normal;
+package org.eris.ui.gui.clientMenu.normal;
 
 import org.eris.Client;
 import org.eris.modules.Category;
