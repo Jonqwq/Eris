@@ -1,0 +1,22 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="Eris">
+    <output-path>$PROJECT_DIR$/out/artifacts/Eris</output-path>
+    <root id="archive" name="Eris.jar">
+      <element id="module-output" name="Eris" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/libs/client/annotations-18.0.0.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/libs/client/fastjson-1.2.79.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/libs/client/ffmpeg-6.1.1-1.5.10-windows-x86_64.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/libs/client/ffmpeg-6.1.1-1.5.10.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/libs/client/ffmpeg-platform-6.1.1-1.5.10.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/libs/client/javacpp-1.5.10-windows-x86_64.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/libs/client/javacpp-1.5.10.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/libs/client/javacpp-platform-1.5.10.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/libs/client/javacv-1.5.10.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/libs/client/javacv-platform-1.5.10.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/libs/client/lombok.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/libs/client/ViaBackwards-5.2.0-downgraded.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/libs/client/ViaRewind-4.0.4-downgraded.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/libs/client/ViaVersion-5.2.0-downgraded.jar" path-in-jar="/" />
+    </root>
+  </artifact>
+</component>
