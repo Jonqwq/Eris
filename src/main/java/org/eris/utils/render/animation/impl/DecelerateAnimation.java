@@ -1,0 +1,20 @@
+package org.eris.utils.render.animation.impl;
+
+import org.eris.utils.render.animation.Animation;
+import org.eris.utils.render.animation.Direction;
+
+public class DecelerateAnimation extends Animation {
+    public DecelerateAnimation(int ms, double endPoint) {
+        super(ms, endPoint);
+    }
+
+    public DecelerateAnimation(int ms, double endPoint, Direction direction) {
+        super(ms, endPoint, direction);
+    }
+
+    @Override
+    protected double getEquation(double x2) {
+        return 1.0 - (x2 - 1.0) * (x2 - 1.0);
+    }
+}
+
