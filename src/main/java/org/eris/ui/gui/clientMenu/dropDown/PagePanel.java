@@ -27,17 +27,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PagePanel implements MinecraftInstance {
-    private float dragWheel, prevDragWheel;
-    private final GuiDropDownMenu parent;
-    protected final EaseBackIn guiAnimation;
-    private final Category.Pages page;
-    private final MSTimer timer;
     private float lastScrollbarY, lastScrollbarHeight, scrollbarAlpha;
     protected float pageHeight = 300, maxPageHeight = 300;
+    protected final EaseBackIn guiAnimation;
+    private float dragWheel, prevDragWheel;
+    private final GuiDropDownMenu parent;
+    private final Category.Pages page;
     protected float renderX, renderY;
     protected boolean isDragging;
     protected float dragX, dragY;
     protected float pageX, pageY;
+    private final MSTimer timer;
 
     public PagePanel(Category.Pages page, float pageX, float pageY, GuiDropDownMenu parent) {
         this.guiAnimation = new EaseBackIn(360, 1, 1.3f);
