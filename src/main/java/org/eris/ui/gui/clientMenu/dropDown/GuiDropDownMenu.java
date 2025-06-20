@@ -40,7 +40,7 @@ public class GuiDropDownMenu extends GuiScreen {
                     pagePanel.isDragging = false;
                 } else {
                     pagePanel.pageX = mouseX - pagePanel.dragX;
-                    pagePanel.pageY = mouseX - pagePanel.dragY;
+                    pagePanel.pageY = mouseY - pagePanel.dragY;
                 }
             }
 
@@ -58,7 +58,7 @@ public class GuiDropDownMenu extends GuiScreen {
         for (PagePanel pagePanel : this.pagePanel) {
             if (MouseUtils.isHovering(pagePanel.pageX, pagePanel.pageY, 120, 25, mouseX, mouseY)) {
                 pagePanel.dragX = mouseX - pagePanel.pageX;
-                pagePanel.dragY = mouseX - pagePanel.pageY;
+                pagePanel.dragY = mouseY - pagePanel.pageY;
                 pagePanel.isDragging = true;
                 break;
             } else if (MouseUtils.isHovering(pagePanel.renderX, pagePanel.renderY + 25, 120, pagePanel.pageHeight - 25, mouseX, mouseY)) {

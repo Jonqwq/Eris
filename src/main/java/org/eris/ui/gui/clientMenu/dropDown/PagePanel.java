@@ -23,7 +23,7 @@ import org.eris.utils.render.animation.impl.EaseBackIn;
 import org.lwjgl.input.Mouse;
 
 import java.awt.*;
-import java.util.ArrayList;
+import java.util.*;
 import java.util.List;
 
 public class PagePanel implements MinecraftInstance {
@@ -84,6 +84,7 @@ public class PagePanel implements MinecraftInstance {
 
         if (page != Category.Pages.CONFIGS) {
             List<Module> modules = Client.instance.getModuleManager().getModsByPage(this.page);
+            modules.sort(Comparator.comparing(Module::getName));
 
             this.dragWheel = AnimationUtil.smooth(this.dragWheel, this.prevDragWheel, 0.2f);
             float moduleY = this.renderY + this.dragWheel + 25;
@@ -374,10 +375,10 @@ public class PagePanel implements MinecraftInstance {
             }
 
             // ensure you can see the modules correctly
-            if (this.prevDragWheel > 0 || this.pageHeight < 300) {
+            if (this.prevDragWheel > 0 || this.pageHeight < this.maxPageHeight) {
                 this.prevDragWheel = AnimationUtil.smooth(this.prevDragWheel, 0, 0.4f);
-            } else if (this.prevDragWheel < -maxDragHeight + 262) {
-                this.prevDragWheel = AnimationUtil.smooth(this.prevDragWheel, -maxDragHeight + 262, 0.4f);
+            } else if (this.prevDragWheel < -maxDragHeight + this.maxPageHeight - 38) {
+                this.prevDragWheel = AnimationUtil.smooth(this.prevDragWheel, -maxDragHeight + this.maxPageHeight - 38, 0.4f);
             }
 
             StencilUtil.endStencilBuffer();
@@ -391,6 +392,7 @@ public class PagePanel implements MinecraftInstance {
     public void onMouseClicked(int mouseX, int mouseY, int mouseButton) {
         if (page != Category.Pages.CONFIGS) {
             List<Module> modules = Client.instance.getModuleManager().getModsByPage(this.page);
+            modules.sort(Comparator.comparing(Module::getName));
 
             float moduleY = this.renderY + this.dragWheel + 25;
             for (int i = 0; i < modules.size(); ++i) {
