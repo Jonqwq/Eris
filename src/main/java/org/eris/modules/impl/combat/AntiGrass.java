@@ -12,10 +12,10 @@ import org.eris.modules.Module;
 
 import java.util.List;
 
-public class ThroughGrass extends Module {
+public class AntiGrass extends Module {
 
-    public ThroughGrass() {
-        super("ThroughGrass", Category.Player);
+    public AntiGrass() {
+        super("AntiGrass", Category.Combat);
     }
 
     public static Entity getEntityClosestToStartPos(Entity entityIn, World world, Vec3 startPos, Vec3 endPos) {

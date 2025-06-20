@@ -1,7 +1,5 @@
 package org.eris.ui.gui.clientMenu.dropDown;
 
-import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
 import org.apache.commons.lang3.StringUtils;
@@ -31,25 +29,15 @@ import java.util.List;
 public class PagePanel implements MinecraftInstance {
     private float dragWheel, prevDragWheel;
     private final GuiDropDownMenu parent;
-    @Getter
-    private final EaseBackIn guiAnimation;
+    protected final EaseBackIn guiAnimation;
     private final Category.Pages page;
     private final MSTimer timer;
     private float lastScrollbarY, lastScrollbarHeight, scrollbarAlpha;
-    @Setter
-    @Getter
-    private float pageHeight = 300, maxPageHeight = 300;
-    @Getter
-    private float renderX, renderY;
-    @Setter
-    @Getter
-    private boolean isDragging;
-    @Setter
-    @Getter
-    private float dragX, dragY;
-    @Setter
-    @Getter
-    private float pageX, pageY;
+    protected float pageHeight = 300, maxPageHeight = 300;
+    protected float renderX, renderY;
+    protected boolean isDragging;
+    protected float dragX, dragY;
+    protected float pageX, pageY;
 
     public PagePanel(Category.Pages page, float pageX, float pageY, GuiDropDownMenu parent) {
         this.guiAnimation = new EaseBackIn(360, 1, 1.3f);
@@ -393,6 +381,8 @@ public class PagePanel implements MinecraftInstance {
             }
 
             StencilUtil.endStencilBuffer();
+        } else {
+
         }
 
         GlStateManager.popMatrix();

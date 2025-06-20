@@ -95,7 +95,7 @@ import org.eris.event.impl.events.EventKey;
 import org.eris.event.impl.events.EventTick;
 import org.eris.event.impl.events.EventWorldLoad;
 import org.eris.managers.impl.KillsManager;
-import org.eris.modules.impl.combat.ThroughGrass;
+import org.eris.modules.impl.combat.AntiGrass;
 import org.eris.ui.gui.LaunchUI;
 import org.eris.ui.gui.RenderSplash;
 import org.eris.utils.fontRender.FontManager;
@@ -1246,7 +1246,7 @@ public class Minecraft implements IThreadListener, IPlayerUsage {
                     case BLOCK:
                         BlockPos blockpos = this.objectMouseOver.getBlockPos();
 
-                        if (Client.instance.getModuleManager().getModule(ThroughGrass.class).isState()) {
+                        if (Client.instance.getModuleManager().getModule(AntiGrass.class).isState()) {
                             IBlockState state = this.theWorld.getBlockState(blockpos);
                             if (state.getBlock().getCollisionBoundingBox(this.theWorld, blockpos, state) != null) {
                                 return;
@@ -1256,7 +1256,7 @@ public class Minecraft implements IThreadListener, IPlayerUsage {
                             Vec3 look = this.thePlayer.getLook(1.0f);
                             Vec3 to = from.addVector(look.xCoord * 3, look.yCoord * 3, look.zCoord * 3);
 
-                            Entity targetEntity = ThroughGrass.getEntityClosestToStartPos(this.thePlayer, this.theWorld, from, to);
+                            Entity targetEntity = AntiGrass.getEntityClosestToStartPos(this.thePlayer, this.theWorld, from, to);
 
                             if (targetEntity != null) {
                                 this.playerController.attackEntity(this.thePlayer, targetEntity);

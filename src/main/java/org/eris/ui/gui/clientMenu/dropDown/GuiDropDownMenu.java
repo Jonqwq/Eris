@@ -4,7 +4,7 @@ import lombok.Getter;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.util.ChatAllowedCharacters;
 import org.eris.modules.Category;
-import org.eris.modules.impl.render.ClickGUI;
+import org.eris.modules.impl.render.ClientMenu;
 import org.eris.modules.value.Value;
 import org.eris.modules.value.impl.ColorValue;
 import org.eris.modules.value.impl.MultiNumberValue;
@@ -35,19 +35,19 @@ public class GuiDropDownMenu extends GuiScreen {
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         for (PagePanel pagePanel : this.pagePanel) {
-            if (pagePanel.isDragging()) {
+            if (pagePanel.isDragging) {
                 if (!Mouse.isButtonDown(0)) {
-                    pagePanel.setDragging(false);
+                    pagePanel.isDragging = false;
                 } else {
-                    pagePanel.setPageX(mouseX - pagePanel.getDragX());
-                    pagePanel.setPageY(mouseY - pagePanel.getDragY());
+                    pagePanel.pageX = mouseX - pagePanel.dragX;
+                    pagePanel.pageY = mouseX - pagePanel.dragY;
                 }
             }
 
+            pagePanel.maxPageHeight = ClientMenu.maxHeight.getValue().floatValue();
             pagePanel.renderPage(mouseX, mouseY);
-            pagePanel.setMaxPageHeight(ClickGUI.maxHeight.getValue().floatValue());
 
-            if (pagePanel.getGuiAnimation().finished(Direction.BACKWARDS)) {
+            if (pagePanel.guiAnimation.finished(Direction.BACKWARDS)) {
                 this.mc.displayGuiScreen(null);
             }
         }
@@ -56,12 +56,12 @@ public class GuiDropDownMenu extends GuiScreen {
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
         for (PagePanel pagePanel : this.pagePanel) {
-            if (MouseUtils.isHovering(pagePanel.getPageX(), pagePanel.getPageY(), 120, 25, mouseX, mouseY)) {
-                pagePanel.setDragX(mouseX - pagePanel.getPageX());
-                pagePanel.setDragY(mouseY - pagePanel.getPageY());
-                pagePanel.setDragging(true);
+            if (MouseUtils.isHovering(pagePanel.pageX, pagePanel.pageY, 120, 25, mouseX, mouseY)) {
+                pagePanel.dragX = mouseX - pagePanel.pageX;
+                pagePanel.dragY = mouseX - pagePanel.pageY;
+                pagePanel.isDragging = true;
                 break;
-            } else if (MouseUtils.isHovering(pagePanel.getRenderX(), pagePanel.getRenderY() + 25, 120, pagePanel.getPageHeight() - 25, mouseX, mouseY)) {
+            } else if (MouseUtils.isHovering(pagePanel.renderX, pagePanel.renderY + 25, 120, pagePanel.pageHeight - 25, mouseX, mouseY)) {
                 pagePanel.onMouseClicked(mouseX, mouseY, mouseButton);
                 break;
             }
@@ -112,8 +112,8 @@ public class GuiDropDownMenu extends GuiScreen {
 
         if (keyCode == Keyboard.KEY_ESCAPE) {
             for (PagePanel pagePanel : this.pagePanel) {
-                pagePanel.getGuiAnimation().setDirection(Direction.BACKWARDS);
-                pagePanel.setDragging(false);
+                pagePanel.guiAnimation.setDirection(Direction.BACKWARDS);
+                pagePanel.isDragging = false;
             }
             this.editingValue = null;
         }
@@ -122,7 +122,7 @@ public class GuiDropDownMenu extends GuiScreen {
     @Override
     public void handleMouseInput() throws IOException {
         for (PagePanel pagePanel : this.pagePanel) {
-            if (MouseUtils.isHovering(pagePanel.getRenderX(), pagePanel.getRenderY() + 23, 120, pagePanel.getPageHeight() - 23, Mouse.getEventX() * this.width / mc.displayWidth, this.height - Mouse.getEventY() * this.height / mc.displayHeight - 1)) {
+            if (MouseUtils.isHovering(pagePanel.renderX, pagePanel.renderY + 23, 120, pagePanel.pageHeight - 23, Mouse.getEventX() * this.width / mc.displayWidth, this.height - Mouse.getEventY() * this.height / mc.displayHeight - 1)) {
                 pagePanel.onDragWheel();
                 break;
             }

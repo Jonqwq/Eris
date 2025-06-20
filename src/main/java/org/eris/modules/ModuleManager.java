@@ -37,7 +37,7 @@ public class ModuleManager {
         this.addModule(new NoClickDelay());
         this.addModule(new SuperKnockBack());
         // this.addModule(new Test());
-        this.addModule(new ThroughGrass());
+        this.addModule(new AntiGrass());
         this.addModule(new Velocity());
 
         // Movement
@@ -62,7 +62,7 @@ public class ModuleManager {
         // Render
         this.addModule(new BetterCamera());
         this.addModule(new Chams());
-        this.addModule(new ClickGUI());
+        this.addModule(new ClientMenu());
         this.addModule(new DashTrail());
         this.addModule(new ESP());
         this.addModule(new FireFlies());

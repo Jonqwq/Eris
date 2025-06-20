@@ -47,7 +47,7 @@ public class AimAssist extends Module {
     public void onSetAngles(EventSetAngles event) {
         for (Entity entity : mc.theWorld.loadedEntityList) {
             if (entity instanceof EntityLivingBase livingBase && TargetUtils.selectedTarget(livingBase, true) && mc.thePlayer.canEntityBeSeen(livingBase) && RotationUtil.getDistanceToEntityBox(livingBase) <= range.getValue()) {
-                Rotation aimPoint = RotationUtil.getBestAimPoint(mc.thePlayer, livingBase, prediction.getValue().floatValue(), true, Client.instance.getModuleManager().getModule(ThroughGrass.class).isState());
+                Rotation aimPoint = RotationUtil.getBestAimPoint(mc.thePlayer, livingBase, prediction.getValue().floatValue(), true, Client.instance.getModuleManager().getModule(AntiGrass.class).isState());
 
                 if (aimPoint != null && Math.abs(MathHelper.wrapAngleTo180_float(RotationUtil.getAngleDifference(aimPoint.getYaw(), mc.thePlayer.rotationYaw))) <= fov.getValue()) {
                     targets.add(livingBase);
@@ -60,7 +60,7 @@ public class AimAssist extends Module {
                         || entity.getHealth() <= 0
                         || entity.isDead()
                         || mc.theWorld.getEntityByID(entity.getEntityId()) == null
-                        || Math.abs(MathHelper.wrapAngleTo180_double(RotationUtil.getAngleDifference(Objects.requireNonNull(RotationUtil.getBestAimPoint(mc.thePlayer, entity, prediction.getValue().floatValue(), true, Client.instance.getModuleManager().getModule(ThroughGrass.class).isState())).getYaw(), mc.thePlayer.rotationYaw))) > fov.getValue()
+                        || Math.abs(MathHelper.wrapAngleTo180_double(RotationUtil.getAngleDifference(Objects.requireNonNull(RotationUtil.getBestAimPoint(mc.thePlayer, entity, prediction.getValue().floatValue(), true, Client.instance.getModuleManager().getModule(AntiGrass.class).isState())).getYaw(), mc.thePlayer.rotationYaw))) > fov.getValue()
         ));
 
         if (targets.isEmpty()) {
@@ -84,7 +84,7 @@ public class AimAssist extends Module {
             return;
         }
 
-        final Rotation aimPoint = RotationUtil.getBestAimPoint(mc.thePlayer, target, prediction.getValue().floatValue(), false, Client.instance.getModuleManager().getModule(ThroughGrass.class).isState());
+        final Rotation aimPoint = RotationUtil.getBestAimPoint(mc.thePlayer, target, prediction.getValue().floatValue(), false, Client.instance.getModuleManager().getModule(AntiGrass.class).isState());
 
         if (aimPoint != null) {
             float sensitivity = mc.gameSettings.mouseSensitivity * 0.6F + 0.2F;

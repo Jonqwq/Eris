@@ -10,15 +10,15 @@ import org.eris.ui.gui.clientMenu.clientDefault.GuiClientMenu;
 import org.eris.ui.gui.clientMenu.dropDown.GuiDropDownMenu;
 import org.lwjgl.input.Keyboard;
 
-public class ClickGUI extends Module {
+public class ClientMenu extends Module {
     private static final ModeValue mode = new ModeValue("Mode", new String[]{"Client", "Drop Down"}, "Client");
     public static final NumberValue maxHeight = new NumberValue("Max Height", 300, 100, 800, 50, () -> mode.is("Drop Down"));
     private final GuiClientMenu guiClientMenu = new GuiClientMenu();
     private final GuiDropDownMenu guiDropDownMenu = new GuiDropDownMenu();
     private GuiScreen lastGuiScreen;
 
-    public ClickGUI() {
-        super("ClickGUI", Category.Render);
+    public ClientMenu() {
+        super("ClientMenu", Category.Render);
         this.setKey(Keyboard.KEY_RSHIFT);
     }
 
