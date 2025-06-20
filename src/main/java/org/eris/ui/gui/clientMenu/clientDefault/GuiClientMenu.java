@@ -341,44 +341,20 @@ public class GuiClientMenu extends GuiScreen {
     protected void keyTyped(char typedChar, int keyCode) throws IOException {
         if (this.editingValue != null) {
             if (this.editingValue instanceof TextValue tv) {
-                String oldValue = tv.getValue().replaceAll("\\n", "");
-                String value = null;
+                String value;
 
-                if (keyCode == Keyboard.KEY_BACK && !oldValue.isEmpty()) {
-                    value = oldValue.substring(0, oldValue.length() - 1);
+                if (keyCode == Keyboard.KEY_BACK && !tv.getValue().isEmpty()) {
+                    value = tv.getValue().substring(0, tv.getValue().length() - 1);
                 } else if (isKeyComboCtrlV(keyCode)) {
-                    value = oldValue + getClipboardString();
+                    value = tv.getValue() + getClipboardString();
                 } else if (isEnterKeyDown() || keyCode == Keyboard.KEY_ESCAPE) {
                     this.editingValue = null;
                     return;
+                } else {
+                    value = tv.getValue() + ChatAllowedCharacters.filterAllowedCharacters(String.valueOf(typedChar));
                 }
 
-                List<String> texts = new ArrayList<>();
-
-                if (value == null) {
-                    value = oldValue + ChatAllowedCharacters.filterAllowedCharacters(String.valueOf(typedChar));
-                }
-
-                while (!value.isEmpty()) {
-                    String trimmed = FontManager.axiforma18.trimStringToWidth(value, 121);
-
-                    if (trimmed.isEmpty()) {
-                        break;
-                    }
-
-                    texts.add(trimmed);
-                    value = value.substring(trimmed.length());
-                }
-
-                StringBuilder finalValue = new StringBuilder();
-                for (int i = 0; i < texts.size(); i++) {
-                    finalValue.append(texts.get(i));
-                    if (i < texts.size() - 1) {
-                        finalValue.append("\n");
-                    }
-                }
-
-                tv.setValue(finalValue.toString());
+                tv.setValue(value);
             }
             return;
         }
@@ -483,7 +459,7 @@ public class GuiClientMenu extends GuiScreen {
                 RoundedUtil.drawGradientRoundedRect(posX, moduleY, 155, finalBgHeight, radius, this.getColor(RenderUtil.reAlpha(HUD.color(1), module.getAnimationAlpha())), this.getColor(RenderUtil.reAlpha(HUD.color(1), module.getAnimationAlpha())), this.getColor(RenderUtil.reAlpha(HUD.color(4), module.getAnimationAlpha())), this.getColor(RenderUtil.reAlpha(HUD.color(4), module.getAnimationAlpha())));
             }
 
-            FontManager.axiformaBold20.drawString(module.getName(), posX + 5, moduleY + 6, this.getColor(module.isState() ? white : new Color(64, 64, 64, 200)).getRGB());
+            FontManager.axiformaBold20.drawString(module.getName(), posX + 5, moduleY + 6, this.getColor(module.isState() ? this.white : new Color(64, 64, 64, 200)).getRGB());
 
             moduleY += 20;
 
@@ -703,21 +679,21 @@ public class GuiClientMenu extends GuiScreen {
 
                     moduleY += cv.getHeight();
                 } else if (value instanceof TextValue tv) {
-                    String[] texts = tv.getValue().split("\\n");
+                    List<String> texts = splitTextValue(tv);
 
-                    int height = (FontManager.axiforma18.getHeight() + 2) * (texts.length - 1);
+                    int height = (FontManager.axiforma18.getHeight() + 2) * (texts.size() - 1);
                     tv.setNormalHeight(height + 44);
 
                     FontManager.axiforma18.drawString(tv.getName(), posX + 6, moduleY + 7, this.getColor(Color.BLACK).getRGB());
                     RoundedUtil.drawRoundedRect(posX + 7, moduleY + 19, 140, 18 + height, 6, this.getColor(Color.GRAY));
                     RoundedUtil.drawRoundedRect(posX + 8, moduleY + 20, 138, 16 + height, 5.5f, this.getColor(this.white));
 
-                    for (int i = 0; i < texts.length; ++i) {
+                    for (int i = 0; i < texts.size(); ++i) {
                         float yPos = moduleY + 25 + (FontManager.axiforma18.getHeight() + 2) * i;
 
-                        String displayText = texts[i];
+                        String displayText = texts.get(i);
 
-                        if (this.editingValue == tv && i == texts.length - 1 && tv.getTimer().hasTimePassed(400)) {
+                        if (this.editingValue == tv && i == texts.size() - 1 && tv.getTimer().hasTimePassed(400)) {
                             displayText += "|";
                         }
 
@@ -817,8 +793,8 @@ public class GuiClientMenu extends GuiScreen {
 
                     moduleY += cv.getHeight();
                 } else if (value instanceof TextValue tv) {
-                    String[] texts = tv.getValue().split("\\n");
-                    int height = (FontManager.axiforma18.getHeight() + 2) * (texts.length - 1);
+                    List<String> texts = splitTextValue(tv);
+                    int height = (FontManager.axiforma18.getHeight() + 2) * (texts.size() - 1);
 
                     if (MouseUtils.isHovering(posX + 7, moduleY + 19, 140, 18 + height, mouseX, mouseY) && mouseButton == 0) {
                         if (this.editingValue != tv) {
@@ -982,7 +958,7 @@ public class GuiClientMenu extends GuiScreen {
         this.rightModules.clear();
         this.middleModules.clear();
         ArrayList<Module> modules = new ArrayList<>(Client.instance.getModuleManager().getModsByPage(this.currentPage));
-        modules.sort((module1, module2) -> (int) (module2.getTotalValueHeight() - module1.getTotalValueHeight()));
+        modules.sort((module1, module2) -> (int) (module2.getTotalValueHeight(true) - module1.getTotalValueHeight(true)));
 
         float[] groupHeights = new float[3];
         List<List<Module>> groups = new ArrayList<>();
@@ -1029,6 +1005,24 @@ public class GuiClientMenu extends GuiScreen {
             this.stencilFramebuffer.unbindFramebuffer();
             KawaseBloom.renderBloom(this.stencilFramebuffer.framebufferTexture, hud.bloomIterations.getValue().intValue(), hud.bloomOffset.getValue().intValue());
         }
+    }
+
+    private static List<String> splitTextValue(TextValue tv) {
+        String value = tv.getValue();
+        List<String> texts = new ArrayList<>();
+
+        while (!value.isEmpty()) {
+            String trimmed = FontManager.axiforma18.trimStringToWidth(value, 121);
+
+            if (trimmed.isEmpty()) {
+                break;
+            }
+
+            texts.add(trimmed);
+            value = value.substring(trimmed.length());
+        }
+
+        return texts;
     }
 
     private double round(double value, double inc) {

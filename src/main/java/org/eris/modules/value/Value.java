@@ -9,9 +9,6 @@ import org.eris.utils.render.animation.impl.OutputAnimation;
 @Getter
 @Setter
 public abstract class Value<V> {
-    public final DecelerateAnimation decelerateAnimation = new DecelerateAnimation(200, 1.0);
-    public final EaseBackIn easeBackIn = new EaseBackIn(200, 0.2f, 1.0f);
-    public final OutputAnimation numberAnim = new OutputAnimation(0);
     private final Dependency dependency;
     private float normalHeight;
     private float animation;

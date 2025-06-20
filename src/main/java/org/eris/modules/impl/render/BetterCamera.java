@@ -8,7 +8,7 @@ import org.eris.modules.value.impl.NumberValue;
 public class BetterCamera extends Module {
     public final BoolValue noClip = new BoolValue("No Clip", false);
     public final NumberValue cameraDistance = new NumberValue("3rd Camera Distance", 4, 0, 10, 0.5);
-    public final BoolValue smoothAnimation = new BoolValue("Smooth", true);
+    public final BoolValue smoothCamera = new BoolValue("Smooth", true);
     public final BoolValue hurtCamera = new BoolValue("Hurt Camera", false);
     public final NumberValue hurtModify = new NumberValue("Hurt Modify", 0.0, 0.0, 5.0, 0.1, hurtCamera::getValue);
     public final BoolValue motionCamera = new BoolValue("Motion Camera", false);

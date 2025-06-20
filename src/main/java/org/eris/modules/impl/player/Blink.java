@@ -124,7 +124,7 @@ public class Blink extends Module {
     @EventTarget
     public void onAddDynamicIsland(EventAddDynamicIsland event) {
         if (event.getState() == EventAddDynamicIsland.State.PRE) {
-            this.present = AnimationUtil.smooth(this.present, this.mode.is("Simple") ? (float) this.timer.getPassedTime() / (this.maxTime.getValue().intValue() * 1000) : this.packets.size() / this.maxPackets.getValue().floatValue(), this.mode.is("Simple") ? 0.1f : 0.3f);
+            this.present = AnimationUtil.smooth(this.present * 10, this.mode.is("Simple") ? (float) this.timer.getPassedTime() * 10 / (this.maxTime.getValue().intValue() * 1000) : this.packets.size() * 100 / this.maxPackets.getValue().floatValue() * 10, 0.2f) / 10;
             Client.instance.getManagers().getManager(DynamicIslandManager.class).addContent(() -> FontManager.icon44.drawString("U", 11, 13, -1), "Blink", packets.size() + " packets to send", this.present, new Color(120, 80, 143));
         }
     }

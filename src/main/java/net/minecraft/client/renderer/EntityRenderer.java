@@ -14,6 +14,7 @@ import org.eris.Client;
 import org.eris.event.impl.events.EventRender3D;
 import org.eris.event.impl.events.EventSetAngles;
 import org.eris.modules.impl.render.BetterCamera;
+import org.eris.utils.render.animation.AnimationUtil;
 import org.eris.utils.render.animation.impl.GuiDisplayAnimation;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockBed;
@@ -91,7 +92,6 @@ import net.optifine.util.TextureUtils;
 import net.optifine.util.TimedEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.eris.utils.render.animation.impl.PosAnimation;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
@@ -132,7 +132,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
     /**
      * Third person distance temp
      */
-    private float thirdPersonDistanceTemp = 4.0F;
+    private double smoothedThirdPersonDistance;
 
     /**
      * Smooth cam yaw
@@ -262,7 +262,6 @@ public class EntityRenderer implements IResourceManagerReloadListener {
     public double prevRenderX = 0d;
     public double prevRenderY = 0d;
     public double prevRenderZ = 0d;
-    public PosAnimation cameraPosAnim = new PosAnimation(0.1f);
 
     public EntityRenderer(Minecraft mcIn, IResourceManager resourceManagerIn) {
         this.shaderIndex = shaderCount;
@@ -389,7 +388,6 @@ public class EntityRenderer implements IResourceManagerReloadListener {
         this.updateFovModifierHand();
         this.updateTorchFlicker();
         this.fogColor2 = this.fogColor1;
-        this.thirdPersonDistanceTemp = betterCamera.isState() ?  betterCamera.cameraDistance.getValue().floatValue() : 4;
 
         if (this.mc.gameSettings.smoothCamera) {
             float f = this.mc.gameSettings.mouseSensitivity * 0.6F + 0.2F;
@@ -694,10 +692,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 GlStateManager.rotate(entity.prevRotationPitch + (entity.rotationPitch - entity.prevRotationPitch) * partialTicks, -1.0F, 0.0F, 0.0F);
             }
         } else {
-            double[] animatedPosition = this.cameraPosAnim.animate();
-
             if (this.mc.gameSettings.thirdPersonView > 0) {
-                double thirdPersonDistance = this.thirdPersonDistanceTemp + (betterCamera.isState() ? betterCamera.cameraDistance.getValue().floatValue() : 4 - this.thirdPersonDistanceTemp) * partialTicks;
+                double thirdPersonDistance = betterCamera.isState() ? betterCamera.cameraDistance.getValue() : 4.0;
 
                 if (this.mc.gameSettings.debugCamEnable) {
                     GlStateManager.translate(0.0F, 0.0F, (float) (-thirdPersonDistance));
@@ -731,8 +727,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                         }
                     }
 
-                    if (betterCamera.isState()) {
-                        cameraPosAnim.setTarget(0f, 0f, -thirdPersonDistance);
+                    if (betterCamera.isState() && betterCamera.smoothCamera.getValue()) {
+                        this.smoothedThirdPersonDistance = AnimationUtil.smooth(this.smoothedThirdPersonDistance * 100, thirdPersonDistance * 100, 0.1) / 100;
                     }
 
                     if (this.mc.gameSettings.thirdPersonView == 2) {
@@ -742,10 +738,10 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                     GlStateManager.rotate(entity.rotationPitch - pitch, 1.0F, 0.0F, 0.0F);
                     GlStateManager.rotate(entity.rotationYaw - yaw, 0.0F, 1.0F, 0.0F);
 
-                    if (betterCamera.smoothAnimation.getValue() && betterCamera.isState()) {
-                        GlStateManager.translate(animatedPosition[0], animatedPosition[1], animatedPosition[2]);
+                    if (betterCamera.isState() && betterCamera.smoothCamera.getValue()) {
+                        GlStateManager.translate(0, 0, -this.smoothedThirdPersonDistance);
                     } else {
-                        GlStateManager.translate(0f, 0f, betterCamera.isState() ? -betterCamera.cameraDistance.getValue().floatValue() : -4);
+                        GlStateManager.translate(0, 0, -thirdPersonDistance);
                     }
 
                     GlStateManager.rotate(yaw - entity.rotationYaw, 0.0F, 1.0F, 0.0F);
@@ -764,12 +760,11 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                     }
                 }
             } else {
-                if (betterCamera.smoothAnimation.getValue() && betterCamera.isState()) {
-                    cameraPosAnim.setTarget(0f, 0f, -0.1f);
-                    GlStateManager.translate(animatedPosition[0], animatedPosition[1], animatedPosition[2]);
-                } else {
-                    GlStateManager.translate(0f, 0f, -0.1f);
+                if (betterCamera.isState() && betterCamera.smoothCamera.getValue()) {
+                    this.smoothedThirdPersonDistance = 0.1;
                 }
+
+                GlStateManager.translate(0f, 0f, -0.1f);
             }
         }
 

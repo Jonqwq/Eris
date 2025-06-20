@@ -21,7 +21,6 @@ import net.minecraft.util.Vec3;
 import org.eris.Client;
 import org.eris.modules.impl.render.HUD;
 import org.eris.utils.client.MathUtil;
-import org.eris.utils.render.animation.AnimationUtil;
 import org.eris.utils.render.shader.KawaseBloom;
 import org.eris.utils.render.shader.KawaseBlur;
 import org.lwjgl.opengl.GL11;
@@ -34,8 +33,6 @@ import static org.lwjgl.opengl.GL11.*;
 
 public class RenderUtil {
     private static final Minecraft mc = Minecraft.getMinecraft();
-    private static final Tessellator tessellator = Tessellator.getInstance();
-    private static final WorldRenderer worldrenderer = tessellator.getWorldRenderer();
     private static Framebuffer stencilFramebuffer = new Framebuffer(1, 1, false);
     private static final Frustum frustum = new Frustum();
     public static final Pattern colorPattern = Pattern.compile("(?i)§[0-9A-FK-OR]");
@@ -343,35 +340,6 @@ public class RenderUtil {
         return new Color(red, green, blue, (int) alpha).getRGB();
     }
 
-    public static float[] getNextWheelPosition(int wheel, float[] memorize, float topY, float bottomY, float objectY, float offset, boolean updateAction) {
-        float reversingOffset;
-        float target = memorize[0];
-        float current = memorize[1];
-        if (updateAction) {
-            int i;
-            if (wheel > 0) {
-                for (i = 0; i < 15; ++i) {
-                    float f = target;
-                    target = f + 1.0f;
-                    if (f > 0.0f) break;
-                }
-                if (target > 0.0f) {
-                    target = 0.0f;
-                }
-            } else if (wheel < 0) {
-                for (i = 0; i < 15 && !(topY + (objectY - current + (target - 1.0f)) + offset < bottomY); ++i) {
-                    target -= 1.0f;
-                }
-            }
-        }
-        if (objectY - current + target < (reversingOffset = bottomY - topY - offset)) {
-            float diff = reversingOffset - (objectY - current + target);
-            target = Math.min(target + diff, 0.0f);
-        }
-        current = AnimationUtil.animate(current, target, 0.2f);
-        return new float[]{target, current};
-    }
-
     public static void drawImage(ResourceLocation imageLocation, double x, double y, double width, double height, int color) {
         GlStateManager.pushMatrix();
         GlStateManager.enableBlend();
@@ -527,86 +495,6 @@ public class RenderUtil {
         tessellator.draw();
         GlStateManager.enableTexture2D();
         GlStateManager.disableBlend();
-    }
-
-    public static void drawHGradientRect(double x, double y, double width, double height, int startColor, int endColor) {
-        float f = (float) (startColor >> 24 & 0xFF) / 255.0f;
-        float f1 = (float) (startColor >> 16 & 0xFF) / 255.0f;
-        float f2 = (float) (startColor >> 8 & 0xFF) / 255.0f;
-        float f3 = (float) (startColor & 0xFF) / 255.0f;
-        float f4 = (float) (endColor >> 24 & 0xFF) / 255.0f;
-        float f5 = (float) (endColor >> 16 & 0xFF) / 255.0f;
-        float f6 = (float) (endColor >> 8 & 0xFF) / 255.0f;
-        float f7 = (float) (endColor & 0xFF) / 255.0f;
-        GLUtil.setup2DRendering(() -> {
-            glShadeModel(7425);
-            worldrenderer.begin(7, DefaultVertexFormats.POSITION_COLOR);
-            // 左上 (start color)
-            worldrenderer.pos(x, y, 0.0).color(f1, f2, f3, f).endVertex();
-            // 左下 (start color)
-            worldrenderer.pos(x, y + height, 0.0).color(f1, f2, f3, f).endVertex();
-            // 右下 (end color)
-            worldrenderer.pos(x + width, y + height, 0.0).color(f5, f6, f7, f4).endVertex();
-            // 右上 (end color)
-            worldrenderer.pos(x + width, y, 0.0).color(f5, f6, f7, f4).endVertex();
-            tessellator.draw();
-            GlStateManager.resetColor();
-            glShadeModel(7424);
-        });
-    }
-
-    public static void drawVGradientRect(double x, double y, double width, double height, int startColor, int endColor) {
-        float f = (float) (startColor >> 24 & 0xFF) / 255.0f;
-        float f1 = (float) (startColor >> 16 & 0xFF) / 255.0f;
-        float f2 = (float) (startColor >> 8 & 0xFF) / 255.0f;
-        float f3 = (float) (startColor & 0xFF) / 255.0f;
-        float f4 = (float) (endColor >> 24 & 0xFF) / 255.0f;
-        float f5 = (float) (endColor >> 16 & 0xFF) / 255.0f;
-        float f6 = (float) (endColor >> 8 & 0xFF) / 255.0f;
-        float f7 = (float) (endColor & 0xFF) / 255.0f;
-        GLUtil.setup2DRendering(() -> {
-            glShadeModel(7425);
-            worldrenderer.begin(7, DefaultVertexFormats.POSITION_COLOR);
-            worldrenderer.pos(x + width, y, 0.0).color(f1, f2, f3, f).endVertex();
-            worldrenderer.pos(x, y, 0.0).color(f1, f2, f3, f).endVertex();
-            worldrenderer.pos(x, y + height, 0.0).color(f5, f6, f7, f4).endVertex();
-            worldrenderer.pos(x + width, y + height, 0.0).color(f5, f6, f7, f4).endVertex();
-            tessellator.draw();
-            GlStateManager.resetColor();
-            glShadeModel(7424);
-        });
-    }
-
-    public static void drawHorizontalGradientSideways(double x, double y, double width, double height, int leftColor, int rightColor) {
-        GLUtil.setup2DRendering(() -> {
-            glShadeModel(7425);
-            GLUtil.setupRendering(7, () -> {
-                color(leftColor);
-                glVertex2d(x, y);
-                glVertex2d(x, y + height);
-                color(rightColor);
-                glVertex2d(x + width, y + height);
-                glVertex2d(x + width, y);
-                GlStateManager.resetColor();
-            });
-            glShadeModel(7424);
-        });
-    }
-
-    public static void drawVerticalGradientSideways(double x, double y, double width, double height, int topColor, int bottomColor) {
-        GLUtil.setup2DRendering(() -> {
-            glShadeModel(7425);
-            GLUtil.setupRendering(7, () -> {
-                color(topColor);
-                glVertex2d(x + width, y);
-                glVertex2d(x, y);
-                color(bottomColor);
-                glVertex2d(x, y + height);
-                glVertex2d(x + width, y + height);
-                GlStateManager.resetColor();
-            });
-            glShadeModel(7424);
-        });
     }
 
     public static void drawFilledCircle(double x, double y, float radius, int color) {

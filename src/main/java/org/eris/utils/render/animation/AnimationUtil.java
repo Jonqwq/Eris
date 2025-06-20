@@ -94,23 +94,4 @@ public class AnimationUtil {
 
         return current;
     }
-//
-//    public static double purse(double target, double current, long delta, double speed) {
-//        if (delta < 1L) {
-//            delta = 1L;
-//        }
-//
-//        final double difference = current - target;
-//        final double smoothing = Math.max(speed * (delta / 16F), .15F);
-//
-//        if (difference > speed) {
-//            current = Math.max(current - smoothing, target);
-//        } else if (difference < -speed) {
-//            current = Math.min(current + smoothing, target);
-//        } else {
-//            current = target;
-//        }
-//
-//        return current;
-//    }
 }

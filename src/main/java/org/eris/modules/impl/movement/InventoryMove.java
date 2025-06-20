@@ -5,7 +5,7 @@ import org.eris.event.annotations.EventTarget;
 import org.eris.event.impl.events.EventUpdate;
 import org.eris.modules.value.impl.TextValue;
 import org.eris.ui.gui.clientMenu.clientDefault.GuiClientMenu;
-import org.eris.ui.gui.clientMenu.normal.NormalClickGui;
+import org.eris.ui.gui.clientMenu.dropDown.GuiDropDownMenu;
 import org.eris.modules.Category;
 import org.eris.modules.Module;
 import net.minecraft.client.gui.GuiChat;
@@ -51,7 +51,7 @@ public class InventoryMove extends Module {
     @EventTarget
     public void onUpdate(EventUpdate event) {
         GuiScreen screen = mc.currentScreen;
-        if (screen instanceof GuiContainer || screen instanceof NormalClickGui || (screen instanceof GuiClientMenu menu && !(menu.getEditingValue() instanceof TextValue))) {
+        if (screen instanceof GuiContainer || (screen instanceof GuiDropDownMenu dropMenu && !(dropMenu.getEditingValue() instanceof TextValue)) || (screen instanceof GuiClientMenu menu && !(menu.getEditingValue() instanceof TextValue))) {
             updateStates();
         }
     }

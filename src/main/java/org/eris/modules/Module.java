@@ -22,10 +22,12 @@ public class Module implements MinecraftInstance {
     private final Animation moduleListAnimation = new DecelerateAnimation(250, 1).setDirection(Direction.BACKWARDS);
     private final Animation menuSizeAnimation = new DecelerateAnimation(200, 0.05);
     private final List<Value<?>> values = new ArrayList<>();
+    private boolean isValuesVisible = false;
     private boolean alwaysEnabled = false;
     private boolean state = false;
-    public float guiAnimation = 0.0f;
-    private int animationAlpha = 0;
+    private int animationAlpha;
+    private int animationAlphaII;
+    private float valuesHeight;
     private Category category;
     private String suffix;
     private String name;
@@ -69,12 +71,14 @@ public class Module implements MinecraftInstance {
         }
     }
 
-    public float getTotalValueHeight() {
+    public float getTotalValueHeight(boolean ignoreVisible) {
         float totalHeight = 0;
 
-        for (Value<?> value : this.getValues()) {
-            if (!value.isAvailable()) continue;
-            totalHeight += value.getHeight();
+        if (this.isValuesVisible || ignoreVisible) {
+            for (Value<?> value : this.getValues()) {
+                if (!value.isAvailable()) continue;
+                totalHeight += value.getHeight();
+            }
         }
 
         return totalHeight;
