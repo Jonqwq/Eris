@@ -157,15 +157,15 @@ public class ConfigManager implements MinecraftInstance {
     }
 
     public void loadAllConfig() {
-        Minecraft.logger.info("[Client] Loading all this.configs");
-        this.loadModuleConfig("modules.json");
-        this.loadHudConfig("hud.json");
+        Minecraft.logger.info("[Client] Loading all default configs");
+        this.loadModuleConfig("Default.json");
+        this.loadHudConfig("Default.json");
     }
 
     public void saveAllConfig() {
-        Minecraft.logger.info("[Client] Saving all this.configs...");
-        this.saveModuleConfig("modules.json");
-        this.saveHudConfig("hud.json");
+        Minecraft.logger.info("[Client] Saving all default configs...");
+        this.saveModuleConfig("Default.json");
+        this.saveHudConfig("Default.json");
     }
 
     public List<String[]> getModuleConfigs() {

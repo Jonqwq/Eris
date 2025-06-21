@@ -69,7 +69,7 @@ public class GuiChat extends GuiScreen {
     @Override
     public void onGuiClosed() {
         Client.instance.getHudManager().hudObjects.values().forEach(it -> it.drag = false);
-        Client.instance.getConfigManager().saveHudConfig("hud.json");
+        Client.instance.getConfigManager().saveHudConfig("Default.json");
         Keyboard.enableRepeatEvents(false);
         this.mc.ingameGUI.getChatGUI().resetScroll();
     }
