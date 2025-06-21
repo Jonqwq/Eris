@@ -115,7 +115,7 @@ public class SessionInfo extends HUD {
                 RoundedUtil.drawParallelogram(FontManager.greycliffCFBold22.getStringWidth("Session State") + xPos + 50f, yPos, 1.5f, 17f, -8f, color);
                 RenderUtil.drawRectWH(xPos + 1f, yPos + 19f, 103f, 60f, opacity.getRGB());
 
-                FontManager.icon28.drawString("O", xPos + 4f, yPos + 5f, white.getRGB());
+                FontManager.icon29.drawString("O", xPos + 4f, yPos + 5f, white.getRGB());
                 FontManager.greycliffCFBold22.drawStringDynamic("Session State", xPos + 32, yPos + 4, 1, 6);
 
                 FontManager.axiforma18.drawString("Play Time: " + sessionTime(), xPos + 7, yPos + 25, white.getRGB());
@@ -167,11 +167,11 @@ public class SessionInfo extends HUD {
 
                 double offset = -mc.thePlayer.hurtTime * 23;
 
-                FontManager.icon28.drawString(mc.thePlayer.isInWater() || mc.thePlayer.isInLava() ? "w" : "q", xPos + 11, yPos + 10.5f, white.getRGB());
-                FontManager.icon28.drawString("P", xPos + 26, yPos + 10f, ColorUtil.getColor(255, (int) (255 + offset), (int) (255 + offset)));
-                FontManager.icon28.drawString("O", xPos + 41, yPos + 10.5f, white.getRGB());
-                FontManager.icon28.drawString("k", xPos + 56, yPos + 10f, white.getRGB());
-                FontManager.icon28.drawString(mc.theWorld.getWorldTime() > 15000 ? "t" : "f", xPos + 71, yPos + 10.5f, white.getRGB());
+                FontManager.icon29.drawString(mc.thePlayer.isInWater() || mc.thePlayer.isInLava() ? "w" : "q", xPos + 11, yPos + 10.5f, white.getRGB());
+                FontManager.icon29.drawString("P", xPos + 26, yPos + 10f, ColorUtil.getColor(255, (int) (255 + offset), (int) (255 + offset)));
+                FontManager.icon29.drawString("O", xPos + 41, yPos + 10.5f, white.getRGB());
+                FontManager.icon29.drawString("k", xPos + 56, yPos + 10f, white.getRGB());
+                FontManager.icon29.drawString(mc.theWorld.getWorldTime() > 15000 ? "t" : "f", xPos + 71, yPos + 10.5f, white.getRGB());
                 FontManager.axiformaBold35.drawString(mc.session.getUsername(), xPos + 10, yPos + 30, new Color(200, 200, 200, 100).getRGB());
                 FontManager.axiforma20.drawString(formattedTime, xPos + 7, yPos + 43, new Color(255, 255, 255, 200).getRGB());
 

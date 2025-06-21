@@ -1,14 +1,19 @@
 package org.eris.ui.gui.clientMenu.dropDown;
 
+import lombok.Getter;
+import lombok.Setter;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
 import org.apache.commons.lang3.StringUtils;
 import org.eris.Client;
+import org.eris.config.ConfigManager;
 import org.eris.modules.Category;
 import org.eris.modules.Module;
 import org.eris.modules.impl.render.HUD;
 import org.eris.modules.value.Value;
 import org.eris.modules.value.impl.*;
+import org.eris.ui.hud.notification.NotificationManager;
 import org.eris.utils.MSTimer;
 import org.eris.utils.fontRender.FontManager;
 import org.eris.utils.msic.MinecraftInstance;
@@ -20,24 +25,38 @@ import org.eris.utils.render.StencilUtil;
 import org.eris.utils.render.animation.AnimationUtil;
 import org.eris.utils.render.animation.Direction;
 import org.eris.utils.render.animation.impl.EaseBackIn;
+import org.eris.utils.render.animation.impl.EaseOutExpo;
 import org.lwjgl.input.Mouse;
 
 import java.awt.*;
+import java.io.IOException;
 import java.util.*;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class PagePanel implements MinecraftInstance {
+    private float cfgRefreshButton, moduleCfgDirButton, moduleSaveCfgButton, hudCfgDirButton, hudSaveCfgButton;
+    private float cfgChooseButtonY, prevCfgChooseButtonY, cfgChooseButtonAlpha;
+    private final List<ConfigInfo> moduleConfigs = new CopyOnWriteArrayList<>();
+    private final List<ConfigInfo> hudConfigs = new CopyOnWriteArrayList<>();
     private float lastScrollbarY, lastScrollbarHeight, scrollbarAlpha;
+    private boolean isModuleConfigVisible, isHUDConfigVisible;
     protected float pageHeight = 300, maxPageHeight = 300;
+    private float moduleConfigHeight, hudConfigHeight;
+    private float moduleConfigAlpha, hudConfigAlpha;
+    private final EaseOutExpo refreshAnimation;
     protected final EaseBackIn guiAnimation;
     private float dragWheel, prevDragWheel;
     private final GuiDropDownMenu parent;
-    private final Category.Pages page;
+    protected final Category.Pages page;
     protected float renderX, renderY;
     protected boolean isDragging;
     protected float dragX, dragY;
     protected float pageX, pageY;
     private final MSTimer timer;
+    @Getter
+    @Setter
+    private ConfigInfo chosenConfig;
 
     public PagePanel(Category.Pages page, float pageX, float pageY, GuiDropDownMenu parent) {
         this.guiAnimation = new EaseBackIn(360, 1, 1.3f);
@@ -46,6 +65,12 @@ public class PagePanel implements MinecraftInstance {
         this.pageY = pageY;
         this.parent = parent;
         this.timer = new MSTimer();
+
+        if (page == Category.Pages.CONFIGS) {
+            this.refreshAnimation = new EaseOutExpo(1000, 1);
+        } else {
+            this.refreshAnimation = null;
+        }
     }
 
     public void renderPage(int mouseX, int mouseY) {
@@ -80,7 +105,7 @@ public class PagePanel implements MinecraftInstance {
         });
 
         RoundedUtil.drawRoundedRect(this.renderX, this.renderY, 120, this.pageHeight, 15, this.getColor(new Color(200, 200, 200, 180)));
-        FontManager.axiformaBold20.drawCenteredString(pageName, this.renderX + 58, this.renderY + 9, Color.DARK_GRAY.getRGB());
+        FontManager.axiformaBold20.drawCenteredString(pageName, this.renderX + 58, this.renderY + 9, this.getColor(Color.DARK_GRAY).getRGB());
 
         if (page != Category.Pages.CONFIGS) {
             List<Module> modules = Client.instance.getModuleManager().getModsByPage(this.page);
@@ -103,7 +128,7 @@ public class PagePanel implements MinecraftInstance {
                 Color color = this.getColor(RenderUtil.reAlpha((HUD.color(i)), module.getAnimationAlpha()));
 
                 RenderUtil.drawRectWH(this.renderX, moduleY, 120, 22, this.getColor(color).getRGB());
-                FontManager.axiforma20.drawString(module.getName(), this.renderX + 8, moduleY + 7, this.getColor(module.isState() ? new Color(220, 220, 220, 200) : new Color(64, 64, 64, 200)).getRGB());
+                FontManager.axiforma20.drawString(module.getName(), this.renderX + 8, moduleY + 7, this.getColor(module.isState() ? new Color(210, 210, 210) : new Color(64, 64, 64)).getRGB());
 
                 float totalValueHeight = module.getTotalValueHeight(false);
                 module.setValuesHeight(AnimationUtil.smooth(module.getValuesHeight(), totalValueHeight, 0.2f));
@@ -383,13 +408,197 @@ public class PagePanel implements MinecraftInstance {
 
             StencilUtil.endStencilBuffer();
         } else {
+            this.dragWheel = AnimationUtil.smooth(this.dragWheel, this.prevDragWheel, 0.2f);
 
+            float configY = this.renderY + this.dragWheel + 25;
+
+            {
+                this.cfgRefreshButton = AnimationUtil.smooth(this.cfgRefreshButton * 10, MouseUtils.isHovering(this.renderX + 100, this.renderY + 8, 11, 9, mouseX, mouseY) ? 10 : 0, 0.1f) / 10;
+                GlStateManager.pushMatrix();
+                GlStateManager.translate(this.renderX + 105.5, this.renderY + 10, 0);
+                GlStateManager.scale(1 + this.cfgRefreshButton * 0.1, 1 + this.cfgRefreshButton * 0.1, 1 + this.cfgRefreshButton * 0.1);
+                GlStateManager.translate(0, 3.8, 0);
+                if (this.refreshAnimation != null) {
+                    GlStateManager.rotate((float) (this.refreshAnimation.getOutput() * 360), 0, 0, 1);
+                }
+                GlStateManager.translate(-this.renderX - 105.5, -this.renderY - 13.8, 0); //64 64 64
+                FontManager.icon34.drawString("T", this.renderX + 100, this.renderY + 8, this.getColor(new Color((int) (64 * (1 - this.cfgRefreshButton)), (int) (64 + 47 * this.cfgRefreshButton), (int) (64 + 85 * this.cfgRefreshButton))).getRGB());
+                GlStateManager.popMatrix();
+            }
+
+            StencilUtil.initStencilToWrite();
+            RoundedUtil.drawRoundedRect(this.renderX, this.renderY + 25, 120, 15, 0, Color.WHITE);
+            RoundedUtil.drawRoundedRect(this.renderX, this.renderY + 25, 120, this.pageHeight - 25, 15, Color.WHITE);
+            StencilUtil.readStencilBuffer();
+
+            if (this.chosenConfig != null && ((this.chosenConfig.type == 0 && !this.isModuleConfigVisible) || (this.chosenConfig.type == 1 && !this.isHUDConfigVisible))) {
+                this.chosenConfig = null;
+            }
+
+            this.cfgChooseButtonAlpha = AnimationUtil.smooth(this.cfgChooseButtonAlpha, this.chosenConfig == null ? 0 : 120, 0.1f);
+            this.cfgChooseButtonY = AnimationUtil.smooth(this.cfgChooseButtonY, this.prevCfgChooseButtonY, 0.2f);
+
+            if (this.cfgChooseButtonAlpha != 0) {
+                RoundedUtil.drawRoundedRect(this.renderX + 1, this.cfgChooseButtonY + this.dragWheel + this.renderY + 25, 118, 26, 4, this.getColor(new Color(64, 64, 64, (int) (this.cfgChooseButtonAlpha))));
+            }
+
+            // module config part
+            this.moduleConfigAlpha = AnimationUtil.smooth(this.moduleConfigAlpha, MouseUtils.isHovering(this.renderX, this.renderY + this.dragWheel + 23, 120, 20, mouseX, mouseY) ? 200 : 64, 0.1f);
+            RenderUtil.drawRectWH(this.renderX, this.renderY + this.dragWheel + 23, 120, 20, this.getColor(new Color(128, 128, 128, (int) this.moduleConfigAlpha)).getRGB());
+            FontManager.axiforma20.drawString("Module Configs", this.renderX + 8, configY + 4, this.getColor(Color.DARK_GRAY).getRGB());
+
+            {
+                // open dir button
+                this.moduleCfgDirButton = AnimationUtil.smooth(this.moduleCfgDirButton * 10, MouseUtils.isHovering(this.renderX + 86, configY + 3, 11, 9, mouseX, mouseY) ? 10 : 0, 0.1f) / 10;
+                GlStateManager.pushMatrix();
+                GlStateManager.translate(this.renderX + 91.5, configY + 8.5, 0);
+                GlStateManager.scale(1 + this.moduleCfgDirButton * 0.1, 1 + this.moduleCfgDirButton * 0.1, 1 + this.moduleCfgDirButton * 0.1);
+                GlStateManager.translate(-this.renderX - 91.5, -configY - 8.5, 0);
+                FontManager.icon44.drawString("d", this.renderX + 84, configY, this.getColor(new Color((int) (64 + 143 * this.moduleCfgDirButton), (int) (64 + 85 * this.moduleCfgDirButton), (int) (64 * (1 - this.moduleCfgDirButton)))).getRGB());
+                GlStateManager.popMatrix();
+            }
+
+            {
+                // save button
+                this.moduleSaveCfgButton = AnimationUtil.smooth(this.moduleSaveCfgButton * 10, MouseUtils.isHovering(this.renderX + 102, configY + 3, 10, 9, mouseX, mouseY) ? 10 : 0, 0.1f) / 10;
+                GlStateManager.pushMatrix();
+                GlStateManager.translate(this.renderX + 107, configY + 7.5f, 0);
+                GlStateManager.scale(1 + this.moduleSaveCfgButton * 0.15, 1 + this.moduleSaveCfgButton * 0.15, 1 + this.moduleSaveCfgButton * 0.15);
+                GlStateManager.translate(-this.renderX - 107, -configY - 7.5f, 0);
+                FontManager.icon34.drawString("W", this.renderX + 101, configY + 3, this.getColor(new Color((int) (64 - 57 * this.moduleSaveCfgButton), (int) (64 + 14 * this.moduleSaveCfgButton), (int) (64 - 37 * this.moduleSaveCfgButton))).getRGB());
+                GlStateManager.popMatrix();
+            }
+
+            this.moduleConfigHeight = AnimationUtil.smooth(this.moduleConfigHeight, this.isModuleConfigVisible ? this.moduleConfigs.size() * 26 : 0, 0.1f);
+
+            configY += 19;
+
+            if (this.moduleConfigHeight != 0) {
+                RoundedUtil.drawRoundedRect(this.renderX + 1, configY + 1, 118, this.moduleConfigHeight, 4, this.getColor(new Color(0, 0, 0, 50)));
+                RenderUtil.startGlScissor((int) this.renderX, (int) (configY + 1), 120, (int) this.moduleConfigHeight);
+
+                float renderY = configY;
+                configY += this.moduleConfigHeight + 3;
+                for (ConfigInfo config : this.moduleConfigs) {
+                    config.loadAnimation = AnimationUtil.smooth(config.loadAnimation * 10, MouseUtils.isHovering(this.renderX + 99.5f, renderY + 5.5f, 13.5f, 13.5f, mouseX, mouseY) ? 10 : 0, 0.1f) / 10;
+
+                    if (this.chosenConfig == config) {
+                        this.prevCfgChooseButtonY = renderY - this.renderY - this.dragWheel - 25;
+                    }
+
+                    {
+                        GlStateManager.pushMatrix();
+                        GlStateManager.translate(this.renderX + 106, renderY + 12, 0);
+                        GlStateManager.scale(1 + config.loadAnimation * 0.15, 1 + config.loadAnimation * 0.15, 1 + config.loadAnimation * 0.15);
+                        GlStateManager.translate(-this.renderX - 106, -renderY - 12, 0);
+                        RoundedUtil.drawRoundedRect(this.renderX + 99.5f, renderY + 5.5f, 13.5f, 13.5f, 5, this.getColor(new Color((int) (105 * config.loadAnimation), (int) (46 * config.loadAnimation), (int) (161 * config.loadAnimation), (int) (50 + 100 * config.loadAnimation))));
+                        FontManager.icon34.drawString("V", this.renderX + 100, renderY + 7, this.getColor(new Color(180, 180, 180)).getRGB());
+                        GlStateManager.popMatrix();
+                    }
+
+                    FontManager.axiforma18.drawString(config.name, this.renderX + 8, renderY + 5, this.getColor(new Color(200, 200, 200)).getRGB());
+                    FontManager.axiforma14.drawString("Time: " + config.date, this.renderX + 8, renderY + 17, this.getColor(new Color(180, 180, 180)).getRGB());
+                    renderY += 26;
+                }
+
+                RenderUtil.stopGlScissor();
+            }
+
+            // hud config part
+            this.hudConfigAlpha = AnimationUtil.smooth(this.hudConfigAlpha, MouseUtils.isHovering(this.renderX, configY, 120, 20, mouseX, mouseY) ? 200 : 64, 0.1f);
+            RenderUtil.drawRectWH(this.renderX, configY, 120, 20, this.getColor(new Color(128, 128, 128, (int) this.hudConfigAlpha)).getRGB());
+            FontManager.axiforma20.drawString("HUD Configs", this.renderX + 8, configY + 6, this.getColor(new Color(64, 64, 64)).getRGB());
+
+            {
+                // open dir button
+                this.hudCfgDirButton = AnimationUtil.smooth(this.hudCfgDirButton * 10, MouseUtils.isHovering(this.renderX + 86, configY + 5, 11, 9, mouseX, mouseY) ? 10 : 0, 0.1f) / 10;
+                GlStateManager.pushMatrix();
+                GlStateManager.translate(this.renderX + 91.5, configY + 7, 0);
+                GlStateManager.scale(1 + this.hudCfgDirButton * 0.1, 1 + this.hudCfgDirButton * 0.1, 1 + this.hudCfgDirButton * 0.1);
+                GlStateManager.translate(-this.renderX - 91.5, -configY - 7, 0);
+                FontManager.icon44.drawString("d", this.renderX + 84, configY + 2, this.getColor(new Color((int) (64 + 143 * this.hudCfgDirButton), (int) (64 + 85 * this.hudCfgDirButton), (int) (64 * (1 - this.hudCfgDirButton)))).getRGB());
+                GlStateManager.popMatrix();
+            }
+
+            {
+                // save button
+                this.hudSaveCfgButton = AnimationUtil.smooth(this.hudSaveCfgButton * 10, MouseUtils.isHovering(this.renderX + 102, configY + 6, 11, 9, mouseX, mouseY) ? 10 : 0, 0.1f) / 10;
+                GlStateManager.pushMatrix();
+                GlStateManager.translate(this.renderX + 107, configY + 7, 0);
+                GlStateManager.scale(1 + this.hudSaveCfgButton * 0.15, 1 + this.hudSaveCfgButton * 0.15, 1 + this.hudSaveCfgButton * 0.15);
+                GlStateManager.translate(-this.renderX - 107, -configY - 7, 0);
+                FontManager.icon36.drawString("W", this.renderX + 101, configY + 4, this.getColor(new Color((int) (64 - 57 * this.hudSaveCfgButton), (int) (64 + 14 * this.hudSaveCfgButton), (int) (64 - 37 * this.hudSaveCfgButton))).getRGB());
+                GlStateManager.popMatrix();
+            }
+
+            this.hudConfigHeight = AnimationUtil.smooth(this.hudConfigHeight, this.isHUDConfigVisible ? this.hudConfigs.size() * 26 : 0, 0.1f);
+
+            configY += 21;
+
+            if (this.hudConfigHeight != 0) {
+                RoundedUtil.drawRoundedRect(this.renderX + 1, configY + 1, 118, this.hudConfigHeight, 4, this.getColor(new Color(0, 0, 0, 50)));
+                RenderUtil.startGlScissor((int) this.renderX, (int) (configY + 1), 120, (int) this.hudConfigHeight);
+
+                float renderY = configY;
+                configY += this.hudConfigHeight;
+                for (ConfigInfo config : this.hudConfigs) {
+                    config.loadAnimation = AnimationUtil.smooth(config.loadAnimation * 10, MouseUtils.isHovering(this.renderX + 99.5f, renderY + 5.5f, 13.5f, 13.5f, mouseX, mouseY) ? 10 : 0, 0.1f) / 10;
+
+                    if (this.chosenConfig == config) {
+                        this.prevCfgChooseButtonY = renderY - this.renderY - this.dragWheel - 25;
+                    }
+
+                    {
+                        GlStateManager.pushMatrix();
+                        GlStateManager.translate(this.renderX + 106, renderY + 12, 0);
+                        GlStateManager.scale(1 + config.loadAnimation * 0.15, 1 + config.loadAnimation * 0.15, 1 + config.loadAnimation * 0.15);
+                        GlStateManager.translate(-this.renderX - 106, -renderY - 12, 0);
+                        RoundedUtil.drawRoundedRect(this.renderX + 99.5f, renderY + 5.5f, 13.5f, 13.5f, 5, this.getColor(new Color((int) (105 * config.loadAnimation), (int) (46 * config.loadAnimation), (int) (161 * config.loadAnimation), (int) (50 + 100 * config.loadAnimation))));
+                        FontManager.icon34.drawString("V", this.renderX + 100, renderY + 7, this.getColor(new Color(180, 180, 180)).getRGB());
+                        GlStateManager.popMatrix();
+                    }
+
+                    FontManager.axiforma18.drawString(config.name, this.renderX + 8, renderY + 5, this.getColor(new Color(200, 200, 200)).getRGB());
+                    FontManager.axiforma14.drawString("Time: " + config.date, this.renderX + 8, renderY + 17, this.getColor(new Color(180, 180, 180)).getRGB());
+                    renderY += 26;
+                }
+
+                RenderUtil.stopGlScissor();
+            }
+
+
+            this.pageHeight = Math.min(this.maxPageHeight, configY - this.renderY - this.dragWheel + 13);
+            float maxDragHeight = configY - this.renderY - this.dragWheel - 25;
+
+            // render scrollbar
+            float visibleHeight = this.pageHeight - 35;
+            float scrollRange = Math.max(0, maxDragHeight - visibleHeight);
+            this.scrollbarAlpha = AnimationUtil.smooth(this.scrollbarAlpha, (scrollRange > 0 && !this.timer.hasTimePassed(1000)) ? 200 : 0, 0.1f);
+
+            if (scrollRange > 0) {
+                float scrollProgress = Math.max(0, Math.min(1, (-this.dragWheel) / scrollRange));
+                this.lastScrollbarHeight = Math.max(10, (visibleHeight / maxDragHeight) * visibleHeight);
+                this.lastScrollbarY = AnimationUtil.smooth(this.lastScrollbarY, this.renderY + 25 + scrollProgress * (visibleHeight - this.lastScrollbarHeight), 0.3f);
+            }
+
+            if (this.scrollbarAlpha != 0) {
+                RoundedUtil.drawRoundedRect(this.renderX + 119, lastScrollbarY, 1, lastScrollbarHeight, 0.5f, this.getColor(new Color(64, 64, 64, (int) this.scrollbarAlpha)));
+            }
+
+            // ensure you can see the modules correctly
+            if (this.prevDragWheel > 0 || this.pageHeight < this.maxPageHeight) {
+                this.prevDragWheel = AnimationUtil.smooth(this.prevDragWheel, 0, 0.4f);
+            } else if (this.prevDragWheel < -maxDragHeight + this.maxPageHeight - 38) {
+                this.prevDragWheel = AnimationUtil.smooth(this.prevDragWheel, -maxDragHeight + this.maxPageHeight - 38, 0.4f);
+            }
+
+            StencilUtil.endStencilBuffer();
         }
 
         GlStateManager.popMatrix();
     }
 
-    public void onMouseClicked(int mouseX, int mouseY, int mouseButton) {
+    public void onMouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
         if (page != Category.Pages.CONFIGS) {
             List<Module> modules = Client.instance.getModuleManager().getModsByPage(this.page);
             modules.sort(Comparator.comparing(Module::getName));
@@ -481,6 +690,102 @@ public class PagePanel implements MinecraftInstance {
 
                 moduleY += 22 + module.getValuesHeight();
             }
+        } else {
+            float configY = this.renderY + this.dragWheel + 25;
+
+            if (MouseUtils.isHovering(this.renderX + 100, this.renderY + 8, 11, 9, mouseX, mouseY) && mouseButton == 0) {
+                if (this.refreshAnimation != null && this.refreshAnimation.finished(Direction.FORWARDS)) {
+                    this.refreshConfigs(0);
+                    this.refreshConfigs(1);
+                    this.refreshAnimation.reset();
+                    return;
+                } else if (this.refreshAnimation != null && !this.refreshAnimation.finished(Direction.FORWARDS)) {
+                    NotificationManager.addNotification(NotificationManager.NotificationType.WARNING, "Failed Refresh Configs", "You refreshed to fast!");
+                    return;
+                }
+            }
+
+            // module config part
+            if (MouseUtils.isHovering(this.renderX + 86, configY + 3, 11, 9, mouseX, mouseY) && mouseButton == 0) {
+                Desktop.getDesktop().open(ConfigManager.moduleDir);
+                return;
+            }
+
+            if (MouseUtils.isHovering(this.renderX + 102, configY + 3, 10, 9, mouseX, mouseY) && mouseButton == 0) {
+                if (this.chosenConfig != null && this.chosenConfig.type == 0) {
+                    Client.instance.getConfigManager().saveModuleConfig(this.chosenConfig.name + ".json");
+                    NotificationManager.addNotification(NotificationManager.NotificationType.SUCCESS, "Config Manager", "Saved Module Config: " + this.chosenConfig.name + ".json");
+                } else {
+                    NotificationManager.addNotification(NotificationManager.NotificationType.WARNING, "Failed Save Module Config", "Please select a Module Config you want to save!");
+                }
+                return;
+            }
+
+            configY += 19;
+
+            if (MouseUtils.isHovering(this.renderX, this.renderY + 23, 120, 20, mouseX, mouseY) && mouseButton == 1) {
+                this.isModuleConfigVisible = !this.isModuleConfigVisible;
+                return;
+            }
+
+            if (this.moduleConfigHeight != 0) {
+                float renderY = configY;
+                configY += this.moduleConfigHeight + 3;
+                for (ConfigInfo config : this.moduleConfigs) {
+                    if (MouseUtils.isHovering(this.renderX + 99.5f, renderY + 5.5f, 13.5f, 13.5f, mouseX, mouseY) && mouseButton == 0) {
+                        this.chosenConfig = config;
+                        Client.instance.getConfigManager().loadModuleConfig(config.name + ".json");
+                        NotificationManager.addNotification(NotificationManager.NotificationType.SUCCESS, "Config Manager", "Loaded Module Config: " + config.name + ".json");
+                        break;
+                    } else if (MouseUtils.isHovering(this.renderX + 1, renderY, 118, 26, mouseX, mouseY) && mouseButton == 0) {
+                        this.chosenConfig = config;
+                        this.prevCfgChooseButtonY = renderY - this.renderY - this.dragWheel - 25;
+                        break;
+                    }
+
+                    renderY += 26;
+                }
+            }
+
+            // hud config part
+            if (MouseUtils.isHovering(this.renderX, configY, 120, 20, mouseX, mouseY) && mouseButton == 1) {
+                this.isHUDConfigVisible = !this.isHUDConfigVisible;
+                return;
+            }
+
+            if (MouseUtils.isHovering(this.renderX + 86, configY + 5, 11, 9, mouseX, mouseY) && mouseButton == 0) {
+                Desktop.getDesktop().open(ConfigManager.hudDir);
+                return;
+            }
+
+            if (MouseUtils.isHovering(this.renderX + 102, configY + 6, 11, 9, mouseX, mouseY) && mouseButton == 0) {
+                if (this.chosenConfig != null && this.chosenConfig.type == 1) {
+                    Client.instance.getConfigManager().saveHudConfig(this.chosenConfig.name + ".json");
+                    NotificationManager.addNotification(NotificationManager.NotificationType.SUCCESS, "Config Manager", "Saved HUD Config: " + this.chosenConfig.name + ".json");
+                } else {
+                    NotificationManager.addNotification(NotificationManager.NotificationType.WARNING, "Failed Save HUD Config", "Please select a HUD Config you want to save!");
+                }
+                return;
+            }
+
+            configY += 21;
+
+            if (this.hudConfigHeight != 0) {
+                for (ConfigInfo config : this.hudConfigs) {
+                    if (MouseUtils.isHovering(this.renderX + 99.5f, configY + 5.5f, 13.5f, 13.5f, mouseX, mouseY) && mouseButton == 0) {
+                        this.chosenConfig = config;
+                        this.prevCfgChooseButtonY = configY - this.renderY - this.dragWheel - 25;
+                        Client.instance.getConfigManager().loadHudConfig(config.name + ".json");
+                        NotificationManager.addNotification(NotificationManager.NotificationType.SUCCESS, "Config Manager", "Loaded HUD Config: " + config.name + ".json");
+                        break;
+                    } else if (MouseUtils.isHovering(this.renderX + 1, configY, 118, 26, mouseX, mouseY) && mouseButton == 0) {
+                        this.chosenConfig = config;
+                        break;
+                    }
+
+                    configY += 26;
+                }
+            }
         }
     }
 
@@ -488,6 +793,22 @@ public class PagePanel implements MinecraftInstance {
         if (Mouse.getEventDWheel() != 0) {
             this.prevDragWheel += Mouse.getEventDWheel() * 0.5f;
             this.timer.reset();
+        }
+    }
+
+    private void refreshConfigs(int mode) {
+        Minecraft.logger.info("[Eris] refresh configs: {}", mode);
+
+        if (mode == 0) {
+            this.moduleConfigs.clear();
+            for (String[] configInfo : Client.instance.getConfigManager().getModuleConfigs()) {
+                this.moduleConfigs.add(new ConfigInfo(configInfo[0], configInfo[1], 0));
+            }
+        } else if (mode == 1) {
+            this.hudConfigs.clear();
+            for (String[] configInfo : Client.instance.getConfigManager().getHudConfigs()) {
+                this.hudConfigs.add(new ConfigInfo(configInfo[0], configInfo[1], 1));
+            }
         }
     }
 
@@ -510,7 +831,9 @@ public class PagePanel implements MinecraftInstance {
     }
 
     public void resetAnimation() {
-        ScaledResolution sr = new ScaledResolution(mc);
+        final ScaledResolution sr = new ScaledResolution(mc);
+        this.refreshConfigs(0);
+        this.refreshConfigs(1);
         this.guiAnimation.setDirection(Direction.FORWARDS);
         this.renderY = this.pageY + this.pageHeight / 2 <= sr.getScaledHeight() / 2f ? sr.getScaledHeight() : 0;
     }
@@ -526,6 +849,22 @@ public class PagePanel implements MinecraftInstance {
             return Math.round(value);
         } else {
             return Math.round(value / inc) * inc;
+        }
+    }
+
+    @Getter
+    @Setter
+    private static class ConfigInfo {
+        private final int type;
+        private final String name;
+        private final String date;
+        private float loadAnimation;
+
+        ConfigInfo(String name, String date, int type) {
+            this.type = type;
+            this.name = name;
+            this.date = date;
+            this.loadAnimation = 0;
         }
     }
 }

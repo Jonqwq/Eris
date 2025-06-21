@@ -41,7 +41,8 @@ public class FontManager {
     public static AWTFontRenderer icon14;
     public static AWTFontRenderer icon18;
     public static AWTFontRenderer icon24;
-    public static AWTFontRenderer icon28;
+    public static AWTFontRenderer icon29;
+    public static AWTFontRenderer icon34;
     public static AWTFontRenderer icon36;
     public static AWTFontRenderer icon44;
     public static AWTFontRenderer icon60;
@@ -86,7 +87,8 @@ public class FontManager {
         icon14 = getFont("icon.ttf", 14.0f);
         icon18 = getFont("icon.ttf", 18.0f);
         icon24 = getFont("icon.ttf", 24.0f);
-        icon28 = getFont("icon.ttf", 29.0f);
+        icon29 = getFont("icon.ttf", 29.0f);
+        icon34 = getFont("icon.ttf", 34.0f);
         icon36 = getFont("icon.ttf", 36.0f);
         icon44 = getFont("icon.ttf", 44.0f);
         icon60 = getFont("icon.ttf", 60.0f);

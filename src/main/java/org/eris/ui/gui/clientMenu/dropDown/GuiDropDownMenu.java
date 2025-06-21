@@ -56,10 +56,18 @@ public class GuiDropDownMenu extends GuiScreen {
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
         for (PagePanel pagePanel : this.pagePanel) {
+            if (pagePanel.page == Category.Pages.CONFIGS && pagePanel.getChosenConfig() != null && !MouseUtils.isHovering(pagePanel.renderX, pagePanel.renderY + 25, 120, pagePanel.pageHeight - 25, mouseX, mouseY)) {
+                pagePanel.setChosenConfig(null);
+            }
+
             if (MouseUtils.isHovering(pagePanel.pageX, pagePanel.pageY, 120, 25, mouseX, mouseY)) {
-                pagePanel.dragX = mouseX - pagePanel.pageX;
-                pagePanel.dragY = mouseY - pagePanel.pageY;
-                pagePanel.isDragging = true;
+                if (pagePanel.page == Category.Pages.CONFIGS && MouseUtils.isHovering(pagePanel.renderX + 102, pagePanel.renderY + 8, 11, 9, mouseX, mouseY)) {
+                    pagePanel.onMouseClicked(mouseX, mouseY, mouseButton);
+                } else if (mouseButton == 0) {
+                    pagePanel.dragX = mouseX - pagePanel.pageX;
+                    pagePanel.dragY = mouseY - pagePanel.pageY;
+                    pagePanel.isDragging = true;
+                }
                 break;
             } else if (MouseUtils.isHovering(pagePanel.renderX, pagePanel.renderY + 25, 120, pagePanel.pageHeight - 25, mouseX, mouseY)) {
                 pagePanel.onMouseClicked(mouseX, mouseY, mouseButton);

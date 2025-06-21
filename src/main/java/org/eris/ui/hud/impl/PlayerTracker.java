@@ -63,7 +63,7 @@ public class PlayerTracker extends HUD {
             GlStateManager.translate(centerX + 1, centerY + 4, 0);
             GlStateManager.rotate(angleDifference, 0.0f, 0.0f, 1.0f);
             GlStateManager.translate(-centerX - 1, -centerY - 4, 0);
-            FontManager.icon28.drawCenteredString("v", centerX, centerY, -1);
+            FontManager.icon29.drawCenteredString("v", centerX, centerY, -1);
             GlStateManager.popMatrix();
 
             this.realWidth = 110 + Math.max(40, stringWidth + 40);
@@ -128,7 +128,7 @@ public class PlayerTracker extends HUD {
         GlStateManager.translate(centerX + 1, centerY + 4, 0);
         GlStateManager.rotate(angleDifference, 0.0f, 0.0f, 1.0f);
         GlStateManager.translate(-centerX - 1, -centerY - 4, 0);
-        FontManager.icon28.drawCenteredString("v", centerX, centerY, -1);
+        FontManager.icon29.drawCenteredString("v", centerX, centerY, -1);
         GlStateManager.popMatrix();
     }
 
