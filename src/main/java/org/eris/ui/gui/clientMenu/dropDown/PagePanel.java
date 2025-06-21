@@ -34,6 +34,10 @@ import java.util.*;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+/**
+ * @author Jon_awa
+ * @since 2025/6/19
+ */
 public class PagePanel implements MinecraftInstance {
     private float cfgRefreshButton, moduleCfgDirButton, moduleSaveCfgButton, hudCfgDirButton, hudSaveCfgButton;
     private float cfgChooseButtonY, prevCfgChooseButtonY, cfgChooseButtonAlpha;
