@@ -1,8 +1,10 @@
 package org.eris.utils.render;
 
+import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.util.ResourceLocation;
 import org.eris.utils.msic.MinecraftInstance;
 import org.lwjgl.opengl.GL11;
 
@@ -11,6 +13,7 @@ import java.awt.*;
 public class RoundedUtil implements MinecraftInstance {
     private static final ShaderUtil circleShader = new ShaderUtil("Circle");
     private static final ShaderUtil roundedShader = new ShaderUtil("RoundedRect");
+    private static final ShaderUtil roundedMaskShader = new ShaderUtil("RoundedMask");
     private static final ShaderUtil roundedOutlineShader = new ShaderUtil("RoundRectOutline");
     private static final ShaderUtil roundedColorBarShader = new ShaderUtil("RoundedRectColorBar");
     private static final ShaderUtil roundedGradientShader = new ShaderUtil("RoundedRectGradient");
@@ -106,9 +109,9 @@ public class RoundedUtil implements MinecraftInstance {
     }
 
     public static void drawRoundedRect(float x, float y, float width, float height, float radius, Color color) {
+        RenderUtil.setAlphaLimit(0.0f);
         RenderUtil.resetColor();
         GLUtil.startBlend();
-        RenderUtil.setAlphaLimit(0.0f);
         roundedShader.init();
         RoundedUtil.setupRoundedRectUniforms(x, y, width, height, radius, roundedShader);
         roundedShader.setUniformf("color", (float) color.getRed() / 255.0f, (float) color.getGreen() / 255.0f, (float) color.getBlue() / 255.0f, (float) color.getAlpha() / 255.0f);
@@ -121,24 +124,22 @@ public class RoundedUtil implements MinecraftInstance {
         RoundedUtil.drawRoundedRect((float) x, (float) y, (float) width, (float) height, radius, color);
     }
 
-
-    public static void drawGoodCircle(double x, double y, float radius, int color) {
-        RenderUtil.color(color);
-        GLUtil.setup2DRendering(() -> {
-            GL11.glEnable(2832);
-            GL11.glHint(3153, 4354);
-            GL11.glPointSize(radius * (float) (2 * mc.gameSettings.guiScale));
-            GLUtil.render(0, () -> GL11.glVertex2d(x, y));
-        });
+    public static void drawRoundPlayerHead(float x, float y, float width, float height, float radius, AbstractClientPlayer player) {
+        drawRoundPlayerHead(x, y, width, height, radius, player.getLocationSkin());
     }
 
-    public static void renderRoundedRect(float x, float y, float width, float height, float radius, int color) {
-        drawGoodCircle(x + radius, y + radius, radius, color);
-        drawGoodCircle(x + width - radius, y + radius, radius, color);
-        drawGoodCircle(x + radius, y + height - radius, radius, color);
-        drawGoodCircle(x + width - radius, y + height - radius, radius, color);
-        Gui.drawRectNoCheck(x + radius, y, width - radius * 2.0f, height, color);
-        Gui.drawRectNoCheck(x, y + radius, width, height - radius * 2.0f, color);
+    public static void drawRoundPlayerHead(float x, float y, float width, float height, float radius, ResourceLocation skin) {
+        RenderUtil.resetColor();
+        GLUtil.startBlend();
+        roundedMaskShader.init();
+        RoundedUtil.setupRoundedRectUniforms(x, y, width, height, radius, roundedMaskShader);
+        roundedMaskShader.setUniformf("alpha", 1.0f);
+
+        mc.getTextureManager().bindTexture(skin);
+        Gui.drawScaledCustomSizeModalRect(x, y, 8f, 8f, 8, 8, width, height, 64f, 64f);
+
+        roundedMaskShader.unload();
+        GLUtil.endBlend();
     }
 
     public static void drawGradientAlphaRect(float x, float y, float width, float height, boolean from_left_to_right, Color color) {

@@ -10,7 +10,6 @@ import org.eris.config.ConfigManager;
 import org.eris.event.EventManager;
 import org.eris.managers.Managers;
 import org.eris.modules.ModuleManager;
-import org.eris.altManagers.repository.AltRepositoryGUI;
 import org.eris.ui.hud.HUDManager;
 import org.eris.utils.rotation.RotationUtil;
 import org.eris.utils.video.VideoPlayer;
@@ -37,8 +36,6 @@ public class Client {
     private VideoPlayer videoPlayer;
     @Getter
     private RotationUtil rotationUtil;
-    @Getter
-    private AltRepositoryGUI altRepositoryGUI;
 
     public void init() {
         Minecraft.logger.info("[Client] Init Client");
@@ -59,7 +56,6 @@ public class Client {
             this.commandManager.init();
             this.videoPlayer.init(VideoPlayer.copyClientVideo());
             this.configManager.loadAllConfig();
-            this.altRepositoryGUI = new AltRepositoryGUI();
             try {
                 ViaMCP.create();
                 ViaMCP.instance.initAsyncSlider();

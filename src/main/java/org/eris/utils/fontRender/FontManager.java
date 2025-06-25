@@ -30,6 +30,7 @@ public class FontManager {
     public static AWTFontRenderer axiformaBold26;
     public static AWTFontRenderer axiformaBold35;
     public static AWTFontRenderer axiformaExtraBold28;
+    public static AWTFontRenderer axiformaExtraBold36;
     public static AWTFontRenderer axiformaExtraBold100;
     public static AWTFontRenderer notiIcon40;
     public static AWTFontRenderer notiIcon35;
@@ -63,6 +64,7 @@ public class FontManager {
         axiformaBold26 = getFont("Axiforma-Bold.ttf", 26.0f);
         axiformaBold35 = getFont("Axiforma-Bold.ttf", 35.0f);
         axiformaExtraBold28 = getFont("Axiforma-ExtraBold.ttf", 28.0f);
+        axiformaExtraBold36 = getFont("Axiforma-ExtraBold.ttf", 36.0f);
         axiformaExtraBold100 = getFont("Axiforma-ExtraBold.ttf", 100.0f);
 
         apple16 = getFont("Apple.ttf", 16.0f);

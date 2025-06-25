@@ -179,6 +179,29 @@ public class ShaderUtil implements MinecraftInstance {
                             }""";
                     fragmentShaderID = this.createShader(new ByteArrayInputStream(gradientMask.getBytes()), GL20.GL_FRAGMENT_SHADER);
                 }
+                case "RoundedMask" -> {
+                    String roundedMask = """
+                            #version 120
+                            uniform vec2 location, rectSize;
+                            uniform sampler2D tex;
+                            uniform float radius;
+                            uniform float alpha;
+                            
+                            float roundSDF(vec2 p, vec2 b, float r) {
+                                return length(max(abs(p) - b, 0.0)) - r;
+                            }
+                            
+                            void main() {
+                                vec2 pixelPos = gl_FragCoord.xy - location;
+                                vec2 center = rectSize * 0.5;
+                                float distance = roundSDF(pixelPos - center, center - radius - 1.0, radius);
+                                float smoothedAlpha = 1.0 - smoothstep(0.0, 1.0, distance);
+                            
+                                vec4 texColor = texture2D(tex, gl_TexCoord[0].st);
+                                gl_FragColor = vec4(texColor.rgb, texColor.a * smoothedAlpha * alpha);
+                            }""";
+                    fragmentShaderID = createShader(new ByteArrayInputStream(roundedMask.getBytes()), GL20.GL_FRAGMENT_SHADER);
+                }
 //                case "RoundRectOutline" -> {
 //                    String roundRectOutline = """
 //                            #version 120

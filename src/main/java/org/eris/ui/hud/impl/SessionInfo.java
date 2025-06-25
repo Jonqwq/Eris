@@ -135,7 +135,7 @@ public class SessionInfo extends HUD {
                 RenderUtil.addBloom(() -> RoundedUtil.drawRoundedRect(xPos, yPos, 140, 60, 15f, new Color(255, 255, 255, 150)));
 
                 RoundedUtil.drawRoundedRect(xPos, yPos, 140, 60, 15f, new Color(200, 200, 200, 64));
-                RenderUtil.drawRoundPlayerHead(xPos + 91, yPos + 12, 36, 36, 10f, mc.thePlayer);
+                RoundedUtil.drawRoundPlayerHead(xPos + 91, yPos + 12, 36, 36, 10f, mc.thePlayer);
 
                 if (mc.gameSettings.keyBindAttack.isKeyDown()) {
                     attackAnimation.setDirection(Direction.FORWARDS);

@@ -53,7 +53,7 @@ public class PlayerTracker extends HUD {
             float centerX = posX + 10 + stringWidth / 2f;
             float centerY = posY + 55;
 
-            RenderUtil.drawRoundPlayerHead(posX + stringWidth / 2f + 4, posY + 10, 12, 12, 3, (AbstractClientPlayer) player);
+            RoundedUtil.drawRoundPlayerHead(posX + stringWidth / 2f + 4, posY + 10, 12, 12, 3, (AbstractClientPlayer) player);
             RenderUtil.drawCircle(posX + stringWidth / 2f + 10, posY + 16, 11, 3, 0, 360, new Color(20, 20, 20, 100));
             RenderUtil.drawCircle(posX + stringWidth / 2f + 10, posY + 16, 11, 3, 270, 360 * healthPresent + 270, color);
             font18.drawString(playerName, posX + 10, posY + 30, -1);
@@ -118,7 +118,7 @@ public class PlayerTracker extends HUD {
         float centerX = x + stringWidth / 2f;
         float centerY = y + 55;
 
-        RenderUtil.drawRoundPlayerHead(x + stringWidth / 2f - 6, y + 10, 12, 12, 3, (AbstractClientPlayer) player);
+        RoundedUtil.drawRoundPlayerHead(x + stringWidth / 2f - 6, y + 10, 12, 12, 3, (AbstractClientPlayer) player);
         RenderUtil.drawCircle(x + stringWidth / 2f, y + 16, 11, 3, 0, 360, new Color(20, 20, 20, 100));
         RenderUtil.drawCircle(x + stringWidth / 2f, y + 16, 11, 3, 270, 360 * healthPresent + 270, color);
         FontManager.axiforma18.drawString(playerName, x, y + 30, -1);

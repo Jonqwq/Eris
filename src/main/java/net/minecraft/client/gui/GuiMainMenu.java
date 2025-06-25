@@ -3,6 +3,7 @@ package net.minecraft.client.gui;
 import net.minecraft.client.shader.Framebuffer;
 import net.minecraft.src.Config;
 import org.eris.Client;
+import org.eris.ui.gui.alt.GuiAccountManager;
 import org.eris.utils.fontRender.FontManager;
 import org.eris.utils.msic.MouseUtils;
 import org.eris.utils.render.RenderUtil;
@@ -106,7 +107,7 @@ public class GuiMainMenu extends GuiScreen {
             } else if (MouseUtils.isHovering(width / 2f - 120, height - 60, 80, 50, mouseX, mouseY)) {
                 GuiDisplayAnimation.displayGuiScreen(new GuiMultiplayer(this));
             } else if (MouseUtils.isHovering(width / 2f - 40, height - 60, 80, 50, mouseX, mouseY)) {
-                GuiDisplayAnimation.displayGuiScreen(Client.instance.getAltRepositoryGUI());
+                GuiDisplayAnimation.displayGuiScreen(new GuiAccountManager(this));
             } else if (MouseUtils.isHovering(width / 2f + 40, height - 60, 80, 50, mouseX, mouseY)) {
                 GuiDisplayAnimation.displayGuiScreen(new GuiOptions(this, this.mc.gameSettings));
             } else if (MouseUtils.isHovering(width / 2f + 120, height - 60, 80, 50, mouseX, mouseY)) {

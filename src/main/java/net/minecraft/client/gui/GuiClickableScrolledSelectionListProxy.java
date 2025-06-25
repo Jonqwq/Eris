@@ -92,18 +92,18 @@ public class GuiClickableScrolledSelectionListProxy extends GuiSlot
     /**
      * Draws the selection box around the selected slot element.
      */
-    protected void drawSelectionBox(int p_148120_1_, int p_148120_2_, int mouseXIn, int mouseYIn)
+    protected void drawSelectionBox(int baseX, int baseY, int mouseXIn, int mouseYIn)
     {
         int i = this.getSize();
 
         for (int j = 0; j < i; ++j)
         {
-            int k = p_148120_2_ + j * this.slotHeight + this.headerPadding;
+            int k = baseY + j * this.slotHeight + this.headerPadding;
             int l = this.slotHeight - 4;
 
             if (k > this.bottom || k + l < this.top)
             {
-                this.func_178040_a(j, p_148120_1_, k);
+                this.func_178040_a(j, baseX, k);
             }
 
             if (this.showSelectionBox && this.isSelected(j))
@@ -111,7 +111,7 @@ public class GuiClickableScrolledSelectionListProxy extends GuiSlot
                 this.func_178043_a(this.width, k, l, Tezzelator.instance);
             }
 
-            this.drawSlot(j, p_148120_1_, k, l, mouseXIn, mouseYIn);
+            this.drawSlot(j, baseX, k, l, mouseXIn, mouseYIn);
         }
     }
 }

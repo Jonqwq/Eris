@@ -17,6 +17,7 @@
       <element id="extracted-dir" path="$PROJECT_DIR$/libs/client/ViaBackwards-5.2.0-downgraded.jar" path-in-jar="/" />
       <element id="extracted-dir" path="$PROJECT_DIR$/libs/client/ViaRewind-4.0.4-downgraded.jar" path-in-jar="/" />
       <element id="extracted-dir" path="$PROJECT_DIR$/libs/client/ViaVersion-5.2.0-downgraded.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$PROJECT_DIR$/libs/client/openauth-1.1.3.jar" path-in-jar="/" />
     </root>
   </artifact>
 </component>

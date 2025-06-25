@@ -70,7 +70,11 @@ public class AWTFontRenderer extends FontRenderer implements MinecraftInstance,A
     }
 
     public void drawStringDynamic(String text, float x, float y, int tick1, int tick2, float alpha) {
-        GradientUtil.applyGradientHorizontal(x, y, (float) getStringWidth(text), getHeight(), alpha, HUD.color(tick1), HUD.color(tick2), () -> {
+        drawStringDynamic(text, x, y, tick1, tick2, alpha, false);
+    }
+
+    public void drawStringDynamic(String text, float x, float y, int tick1, int tick2, float alpha, boolean darker) {
+        GradientUtil.applyGradientHorizontal(x, y, (float) getStringWidth(text), getHeight(), alpha, darker ? HUD.color(tick1).darker() : HUD.color(tick1), darker ? HUD.color(tick2).darker() : HUD.color(tick2), () -> {
             RenderUtil.setAlphaLimit(0);
             drawString(text, x, y, -1);
         });

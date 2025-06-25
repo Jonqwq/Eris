@@ -62,7 +62,7 @@ public class RenderUtil {
         }
     }
 
-    public static void drawBloom(Runnable runnable) {
+    public static void drawBloom(Runnable runnable, int iterations, int offset) {
         HUD hud = Client.instance.getModuleManager().getModule(HUD.class);
         if (hud == null) return;
         if (!mc.gameSettings.ofFastRender && hud.bloomValue.getValue()) {
@@ -71,7 +71,7 @@ public class RenderUtil {
             stencilFramebuffer.bindFramebuffer(false);
             runnable.run();
             stencilFramebuffer.unbindFramebuffer();
-            KawaseBloom.renderBloom(stencilFramebuffer.framebufferTexture, hud.bloomIterations.getValue().intValue(), hud.bloomOffset.getValue().intValue());
+            KawaseBloom.renderBloom(stencilFramebuffer.framebufferTexture, iterations, offset);
         }
     }
 
@@ -98,31 +98,6 @@ public class RenderUtil {
 
     public static void drawPlayerHead(float x, float y, float width, float height, AbstractClientPlayer player) {
         drawPlayerHead(x, y, width, height, 1f, false, player);
-    }
-
-    public static void drawRoundPlayerHead(float x, float y, float width, float height, float radius, AbstractClientPlayer player) {
-        StencilUtil.checkSetupFBO(mc.getFramebuffer());
-        glClear(GL_STENCIL_BUFFER_BIT);
-        glEnable(GL_STENCIL_TEST);
-        glStencilFunc(GL_ALWAYS, 1, 1);
-        glStencilOp(GL_REPLACE, GL_REPLACE, GL_REPLACE);
-        glColorMask(false, false, false, false);
-
-        RoundedUtil.renderRoundedRect(x, y, width, height, radius, -1);
-
-        GL11.glColorMask(true, true, true, true);
-        GL11.glStencilFunc(GL11.GL_EQUAL, 1, 1);
-        GL11.glStencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
-
-        RenderUtil.color(-1, 200f);
-
-        GLUtil.startBlend();
-        mc.getTextureManager().bindTexture(player.getLocationSkin());
-        Gui.drawScaledCustomSizeModalRect(x, y, 8f, 8f, 8, 8, width, height, 64f, 64f);
-        GLUtil.endBlend();
-
-        GL11.glDisable(GL11.GL_STENCIL_TEST);
-        GlStateManager.disableBlend();
     }
 
     public static void drawPlayerHead(float x, float y, float width, float height, float opacity, boolean hurtColor, AbstractClientPlayer player) {

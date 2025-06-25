@@ -206,13 +206,14 @@ public class GuiClientMenu extends GuiScreen {
         StencilUtil.endStencilBuffer();
 
         // render the bar which shows the category you had chosen
+        HUD hud = Client.instance.getModuleManager().getModule(HUD.class);
         RenderUtil.drawBloom(() -> {
             GlStateManager.pushMatrix();
             GlStateManager.translate((this.guiX + this.guiWidth / 2) * (1 - this.guiAnimation.getOutput()), (this.guiY + this.guiHeight / 2) * (1 - this.guiAnimation.getOutput()), 0);
             GlStateManager.scale(this.guiAnimation.getOutput(), this.guiAnimation.getOutput(), 0);
             RoundedUtil.drawGradientRoundedRect(this.guiX + 4, this.pageY - 1, 18 + 55 * this.barAnimation, 18, 6, this.getColor(HUD.color(1)), this.getColor(HUD.color(1)), this.getColor(HUD.color(4)), this.getColor(HUD.color(4)));
             GlStateManager.popMatrix();
-        });
+        }, hud.bloomIterations.getValue().intValue(), hud.bloomIterations.getValue().intValue());
         RoundedUtil.drawGradientRoundedRect(this.guiX + 4, this.pageY - 1, 18 + 55 * this.barAnimation, 18, 6, this.getColor(HUD.color(1)), this.getColor(HUD.color(1)), this.getColor(HUD.color(4)), this.getColor(HUD.color(4)));
 
         boolean scissorStarted = false;

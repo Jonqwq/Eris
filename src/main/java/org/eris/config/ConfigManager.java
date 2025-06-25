@@ -62,6 +62,7 @@ public class ConfigManager implements MinecraftInstance {
             }
         }
 
+        this.configs.add(new AccountConfig());
         this.configs.add(new HudConfig());
         this.configs.add(new ModuleConfig());
     }
@@ -156,16 +157,62 @@ public class ConfigManager implements MinecraftInstance {
         }
     }
 
+    public void loadAccountConfig() {
+        JsonParser jsonParser = new JsonParser();
+        final File file = new File(altsDir, "alts.json");
+        if (file.exists()) {
+            Minecraft.logger.info("[Client] Loading alts config: alts.json");
+            for (Config config : this.configs) {
+                if (config instanceof AccountConfig) {
+                    try {
+                        config.loadConfig(jsonParser.parse(new FileReader(file)).getAsJsonObject());
+                        break;
+                    } catch (FileNotFoundException e) {
+                        Minecraft.logger.error("[Client] Failed to load alts config: alts.json", e);
+                        break;
+                    }
+                }
+            }
+        } else {
+            Minecraft.logger.info("[Client] Hud config alts.json doesn't exist, creating a new one...");
+            this.saveAccountConfig();
+        }
+    }
+
+    public void saveAccountConfig() {
+        final File file = new File(altsDir, "alts.json");
+        try {
+            Minecraft.logger.info("[Client] Saving alts config: alts.json");
+
+            if (!file.exists()) {
+                if (!file.createNewFile()) {
+                    Minecraft.logger.info("[Client] Failed to creat alts config: alts.json");
+                }
+            }
+
+            for (Config config : this.configs) {
+                if (config instanceof AccountConfig) {
+                    FileUtils.writeByteArrayToFile(file, gson.toJson(config.saveConfig()).getBytes(StandardCharsets.UTF_8));
+                    break;
+                }
+            }
+        } catch (IOException e) {
+            Minecraft.logger.info("[Client] Failed to save alts config: alts.json");
+        }
+    }
+
     public void loadAllConfig() {
         Minecraft.logger.info("[Client] Loading all default configs");
         this.loadModuleConfig("Default.json");
         this.loadHudConfig("Default.json");
+        this.loadAccountConfig();
     }
 
     public void saveAllConfig() {
         Minecraft.logger.info("[Client] Saving all default configs...");
         this.saveModuleConfig("Default.json");
         this.saveHudConfig("Default.json");
+        this.saveAccountConfig();
     }
 
     public List<String[]> getModuleConfigs() {

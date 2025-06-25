@@ -9,7 +9,7 @@ public class DefaultPlayerSkin
     public static final ResourceLocation TEXTURE_STEVE = new ResourceLocation("textures/entity/steve.png");
 
     /** The default skin for the Alex model. */
-    public static final ResourceLocation TEXTURE_ALEX = new ResourceLocation("textures/entity/alex.png");
+    private static final ResourceLocation TEXTURE_ALEX = new ResourceLocation("textures/entity/alex.png");
 
     /**
      * Returns the default skind for versions prior to 1.8, which is always the Steve texture.
@@ -24,8 +24,7 @@ public class DefaultPlayerSkin
      *  
      * @param playerUUID The unique ID for the player.
      */
-    public static ResourceLocation getDefaultSkin(UUID playerUUID)
-    {
+    public static ResourceLocation getDefaultSkin(UUID playerUUID) {
         return isSlimSkin(playerUUID) ? TEXTURE_ALEX : TEXTURE_STEVE;
     }
 
