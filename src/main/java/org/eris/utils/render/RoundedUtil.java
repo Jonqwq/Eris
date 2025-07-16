@@ -57,7 +57,6 @@ public class RoundedUtil implements MinecraftInstance {
         GLUtil.startBlend();
         roundedColorBarShader.init();
         RoundedUtil.setupRoundedRectUniforms(x, y, width, height, radius, roundedColorBarShader);
-        roundedColorBarShader.setUniformf("blockHeight", 13.0f);
         roundedColorBarShader.setUniformi("totalBlocks", totalBlocks);
         ShaderUtil.drawQuads(x - 1.0f, y - 1.0f, width + 2.0f, height + 2.0f);
         roundedColorBarShader.unload();

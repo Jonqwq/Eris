@@ -411,7 +411,8 @@ public class GuiClientMenu extends GuiScreen {
                 }
             }
         }
-        Client.instance.getConfigManager().saveModuleConfig("modules.json");
+
+        Client.instance.getConfigManager().saveModuleConfig("Default.json");
     }
 
     @Override

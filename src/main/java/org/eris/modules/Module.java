@@ -2,7 +2,6 @@ package org.eris.modules;
 
 import lombok.Getter;
 import lombok.Setter;
-import net.minecraft.util.EnumChatFormatting;
 import org.eris.Client;
 import org.eris.managers.impl.DynamicIslandManager;
 import org.eris.modules.impl.render.Notification;
@@ -86,7 +85,7 @@ public class Module implements MinecraftInstance {
 
     public void setSuffix(Object obj) {
         String suffix = obj.toString();
-        this.suffix = suffix.isEmpty() ? suffix : String.format("§f%s§7", EnumChatFormatting.GRAY + suffix);
+        this.suffix = suffix.isEmpty() ? suffix : "§7"+ suffix;
     }
 
     public <T extends Module> T getModule(Class<T> clazz) {
@@ -97,9 +96,7 @@ public class Module implements MinecraftInstance {
         this.setState(!this.state);
     }
 
-    public void onEnable() {
-    }
+    public void onEnable() {}
 
-    public void onDisable() {
-    }
+    public void onDisable() {}
 }

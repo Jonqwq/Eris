@@ -45,6 +45,8 @@ public class AimAssist extends Module {
 
     @EventTarget
     public void onSetAngles(EventSetAngles event) {
+        this.setSuffix(this.targetMode.getValue());
+
         for (Entity entity : mc.theWorld.loadedEntityList) {
             if (entity instanceof EntityLivingBase livingBase && TargetUtils.selectedTarget(livingBase, true) && mc.thePlayer.canEntityBeSeen(livingBase) && RotationUtil.getDistanceToEntityBox(livingBase) <= range.getValue()) {
                 Rotation aimPoint = RotationUtil.getBestAimPoint(mc.thePlayer, livingBase, prediction.getValue().floatValue(), true, Client.instance.getModuleManager().getModule(AntiGrass.class).isState());

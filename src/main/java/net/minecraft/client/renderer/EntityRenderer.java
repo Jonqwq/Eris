@@ -1277,21 +1277,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                     CrashReport crashreport = CrashReport.makeCrashReport(throwable, "Rendering screen");
                     CrashReportCategory crashreportcategory = crashreport.makeCategory("Screen render details");
                     crashreportcategory.addCrashSectionCallable("Screen name", () -> EntityRenderer.this.mc.currentScreen.getClass().getCanonicalName());
-                    crashreportcategory.addCrashSectionCallable("Mouse location",
-                            () -> String.format("Scaled: (%d, %d). Absolute: (%d, %d)",
-                                    k1,
-                                    l1,
-                                    Mouse.getX(),
-                                    Mouse.getY()
-                            ));
-                    crashreportcategory.addCrashSectionCallable("Screen size",
-                            () -> String.format("Scaled: (%d, %d). Absolute: (%d, %d). Scale factor of %d",
-                                    scaledresolution.getScaledWidth(),
-                                    scaledresolution.getScaledHeight(),
-                                    EntityRenderer.this.mc.displayWidth,
-                                    EntityRenderer.this.mc.displayHeight,
-                                    scaledresolution.getScaleFactor()
-                            ));
+                    crashreportcategory.addCrashSectionCallable("Mouse location", () -> String.format("Scaled: (%d, %d). Absolute: (%d, %d)", k1, l1, Mouse.getX(), Mouse.getY()));
+                    crashreportcategory.addCrashSectionCallable("Screen size", () -> String.format("Scaled: (%d, %d). Absolute: (%d, %d). Scale factor of %d", scaledresolution.getScaledWidth(), scaledresolution.getScaledHeight(), EntityRenderer.this.mc.displayWidth, EntityRenderer.this.mc.displayHeight, scaledresolution.getScaleFactor()));
                     throw new ReportedException(crashreport);
                 }
             }

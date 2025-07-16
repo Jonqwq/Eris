@@ -2,6 +2,7 @@ package org.eris.modules.impl.combat;
 
 import org.eris.event.annotations.EventTarget;
 import org.eris.event.impl.events.EventAttack;
+import org.eris.event.impl.events.EventUpdate;
 import org.eris.modules.Category;
 import org.eris.modules.Module;
 import org.eris.modules.value.impl.BoolValue;
@@ -47,5 +48,10 @@ public class SuperKnockBack extends Module {
                     break;
             }
         }
+    }
+
+    @EventTarget
+    public void onUpdate(EventUpdate event) {
+        this.setSuffix(this.mode.getValue());
     }
 }
